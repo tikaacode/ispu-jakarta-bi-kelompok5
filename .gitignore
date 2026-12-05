@@ -221,3 +221,20 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# --- Tambahan Proyek BI Kelompok 5 ---
+# Output sementara ETL (bisa dibuat ulang lewat: python etl/etl_pipeline.py)
+data/interim/
+data/warehouse/*.sqlite
+
+# Frontend / Dashboard D3.js (antisipasi fase 6 jika memakai npm/React)
+node_modules/
+.env.local
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+

@@ -1,0 +1,7 @@
+stasiun_key,kode_stasiun,nama_stasiun,nama_sheet_sumber,kota_administrasi,kode_wilayah_bps
+0,UNK,Tidak Diketahui,Tanpa Stasiun,Tidak Diketahui,
+1,DKI1,Bundaran HI,DKI1 Bunderan HI,Jakarta Pusat,3173
+2,DKI2,Kelapa Gading,DKI2 Kelapa Gading,Jakarta Utara,3175
+3,DKI3,Jagakarsa,DKI3 Jagakarsa,Jakarta Selatan,3171
+4,DKI4,Lubang Buaya,DKI4 Lubang Buaya,Jakarta Timur,3172
+5,DKI5,Kebon Jeruk,DKI5 Kebon Jeruk,Jakarta Barat,3174
