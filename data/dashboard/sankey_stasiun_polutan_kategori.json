@@ -1,0 +1,226 @@
+{
+  "nodes": [
+    {
+      "id": 0,
+      "name": "DKI1",
+      "layer": "stasiun"
+    },
+    {
+      "id": 1,
+      "name": "PM25",
+      "layer": "polutan"
+    },
+    {
+      "id": 2,
+      "name": "SO2",
+      "layer": "polutan"
+    },
+    {
+      "id": 3,
+      "name": "DKI2",
+      "layer": "stasiun"
+    },
+    {
+      "id": 4,
+      "name": "O3",
+      "layer": "polutan"
+    },
+    {
+      "id": 5,
+      "name": "PM10",
+      "layer": "polutan"
+    },
+    {
+      "id": 6,
+      "name": "DKI3",
+      "layer": "stasiun"
+    },
+    {
+      "id": 7,
+      "name": "NO2",
+      "layer": "polutan"
+    },
+    {
+      "id": 8,
+      "name": "DKI4",
+      "layer": "stasiun"
+    },
+    {
+      "id": 9,
+      "name": "DKI5",
+      "layer": "stasiun"
+    },
+    {
+      "id": 10,
+      "name": "SANGAT TIDAK SEHAT",
+      "layer": "kategori"
+    },
+    {
+      "id": 11,
+      "name": "SEDANG",
+      "layer": "kategori"
+    },
+    {
+      "id": 12,
+      "name": "TIDAK SEHAT",
+      "layer": "kategori"
+    },
+    {
+      "id": 13,
+      "name": "BAIK",
+      "layer": "kategori"
+    }
+  ],
+  "links": [
+    {
+      "source": 0,
+      "target": 1,
+      "value": 40
+    },
+    {
+      "source": 0,
+      "target": 2,
+      "value": 24
+    },
+    {
+      "source": 3,
+      "target": 4,
+      "value": 49
+    },
+    {
+      "source": 3,
+      "target": 5,
+      "value": 1
+    },
+    {
+      "source": 3,
+      "target": 1,
+      "value": 105
+    },
+    {
+      "source": 3,
+      "target": 2,
+      "value": 26
+    },
+    {
+      "source": 6,
+      "target": 7,
+      "value": 24
+    },
+    {
+      "source": 6,
+      "target": 4,
+      "value": 1
+    },
+    {
+      "source": 6,
+      "target": 1,
+      "value": 182
+    },
+    {
+      "source": 6,
+      "target": 2,
+      "value": 10
+    },
+    {
+      "source": 8,
+      "target": 5,
+      "value": 5
+    },
+    {
+      "source": 8,
+      "target": 1,
+      "value": 849
+    },
+    {
+      "source": 8,
+      "target": 2,
+      "value": 4
+    },
+    {
+      "source": 9,
+      "target": 4,
+      "value": 13
+    },
+    {
+      "source": 9,
+      "target": 1,
+      "value": 185
+    },
+    {
+      "source": 7,
+      "target": 10,
+      "value": 1
+    },
+    {
+      "source": 7,
+      "target": 11,
+      "value": 22
+    },
+    {
+      "source": 7,
+      "target": 12,
+      "value": 1
+    },
+    {
+      "source": 4,
+      "target": 13,
+      "value": 2
+    },
+    {
+      "source": 4,
+      "target": 11,
+      "value": 50
+    },
+    {
+      "source": 4,
+      "target": 12,
+      "value": 11
+    },
+    {
+      "source": 5,
+      "target": 11,
+      "value": 2
+    },
+    {
+      "source": 5,
+      "target": 12,
+      "value": 4
+    },
+    {
+      "source": 1,
+      "target": 13,
+      "value": 16
+    },
+    {
+      "source": 1,
+      "target": 10,
+      "value": 3
+    },
+    {
+      "source": 1,
+      "target": 11,
+      "value": 832
+    },
+    {
+      "source": 1,
+      "target": 12,
+      "value": 510
+    },
+    {
+      "source": 2,
+      "target": 13,
+      "value": 18
+    },
+    {
+      "source": 2,
+      "target": 11,
+      "value": 45
+    },
+    {
+      "source": 2,
+      "target": 12,
+      "value": 1
+    }
+  ]
+}

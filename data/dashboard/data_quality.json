@@ -1,0 +1,40 @@
+{
+  "tahapan_baris": {
+    "union_6_sheet_seluruh_periode": 5538,
+    "periode_fokus": 1520,
+    "fakta_setelah_join_dimensi": 1520,
+    "valid_kpi": 1518,
+    "dikecualikan_tidak_ada_data": 1,
+    "dikecualikan_tanpa_stasiun": 1
+  },
+  "kelengkapan_kalender_%": 100.0,
+  "kelengkapan_valid_kpi_%": 99.87,
+  "missing_%_periode_fokus": {
+    "pm25": 0.26,
+    "pm10": 13.16,
+    "so2": 1.45,
+    "co": 1.45,
+    "o3": 1.51,
+    "no2": 0.92,
+    "max": 0.07
+  },
+  "anomali_periode_fokus": {
+    "kategori_tidak_sesuai_rentang": 20,
+    "critical_bukan_nilai_tertinggi": 0,
+    "max_tidak_sama_max_polutan": 0
+  },
+  "match_rate_kunci_%": {
+    "tanggal_key -> dim_waktu.tanggal_key": 100.0,
+    "kode_stasiun -> dim_stasiun.kode_stasiun": 100.0,
+    "critical -> dim_polutan.kode_polutan": 100.0,
+    "kategori -> dim_kategori.nama_kategori": 100.0,
+    "kategori_ispu -> dim_kategori.nama_kategori": 100.0
+  },
+  "fan_out": false,
+  "total_ukuran_sama_sebelum_sesudah_join": true,
+  "pelanggaran_foreign_key": 0,
+  "geojson": {
+    "status": "belum tersedia",
+    "path": "data\\external\\jakarta_kota.geojson"
+  }
+}

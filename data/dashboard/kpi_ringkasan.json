@@ -1,0 +1,229 @@
+{
+  "meta": {
+    "sumber": "Kaggle senadu34/air-quality-index-in-jakarta-2010-2021 (Satu Data Jakarta, DLH DKI Jakarta)",
+    "periode": [
+      "2021-01-01",
+      "2025-02-28"
+    ],
+    "n_hari_kalender": 1520,
+    "n_hari_valid_kpi": 1518,
+    "basis_kategori": "label kategori asli sumber (konsisten dengan Tugas 1)",
+    "dibuat": "2026-12-05T22:56:11"
+  },
+  "kpi": [
+    {
+      "kode": "KPI1",
+      "nama": "Persentase Hari Tidak Sehat & Sangat Tidak Sehat",
+      "jenis": "Hasil",
+      "satuan": "%",
+      "arah_baik": "turun",
+      "nilai": 34.98,
+      "baseline_tugas1": 34.98,
+      "target": 25.0,
+      "status_target": "Belum tercapai"
+    },
+    {
+      "kode": "KPI2",
+      "nama": "Persentase Hari Kualitas Udara Baik",
+      "jenis": "Hasil",
+      "satuan": "%",
+      "arah_baik": "naik",
+      "nilai": 2.37,
+      "baseline_tugas1": 2.37,
+      "target": 7.4,
+      "status_target": "Belum tercapai"
+    },
+    {
+      "kode": "KPI3",
+      "nama": "Rata-rata Skor max ISPU Harian",
+      "jenis": "Hasil",
+      "satuan": "Poin ISPU",
+      "arah_baik": "turun",
+      "nilai": 91.75,
+      "baseline_tugas1": 91.75,
+      "target": 82.0,
+      "status_target": "Belum tercapai"
+    },
+    {
+      "kode": "KPI4",
+      "nama": "Rata-rata Indeks pm25 Harian",
+      "jenis": "Pendorong",
+      "satuan": "Poin ISPU",
+      "arah_baik": "turun",
+      "nilai": 89.74,
+      "baseline_tugas1": 89.74,
+      "target": 80.0,
+      "status_target": "Belum tercapai"
+    },
+    {
+      "kode": "KPI5",
+      "nama": "Persentase Dominasi pm25 sebagai Polutan Kritis",
+      "jenis": "Pendorong",
+      "satuan": "%",
+      "arah_baik": "turun",
+      "nilai": 89.66,
+      "baseline_tugas1": 89.66,
+      "target": 81.5,
+      "status_target": "Belum tercapai"
+    },
+    {
+      "kode": "KPI6",
+      "nama": "Pangsa Hari Puncak Stasiun Hotspot (DKI4 Lubang Buaya)",
+      "jenis": "Pendorong",
+      "satuan": "%",
+      "arah_baik": "turun",
+      "nilai": 56.52,
+      "baseline_tugas1": 56.52,
+      "target": 31.0,
+      "status_target": "Belum tercapai"
+    }
+  ],
+  "per_tahun": [
+    {
+      "grup": "2021",
+      "n_hari": 365,
+      "KPI1": 38.08,
+      "KPI2": 0.82,
+      "KPI3": 94.03,
+      "KPI4": 92.28,
+      "KPI5": 92.33,
+      "KPI6": 61.64
+    },
+    {
+      "grup": "2022",
+      "n_hari": 364,
+      "KPI1": 37.64,
+      "KPI2": 0.82,
+      "KPI3": 93.84,
+      "KPI4": 92.92,
+      "KPI5": 91.48,
+      "KPI6": 73.08
+    },
+    {
+      "grup": "2023",
+      "n_hari": 364,
+      "KPI1": 45.33,
+      "KPI2": 1.65,
+      "KPI3": 95.99,
+      "KPI4": 95.03,
+      "KPI5": 92.86,
+      "KPI6": 78.3
+    },
+    {
+      "grup": "2024",
+      "n_hari": 366,
+      "KPI1": 24.32,
+      "KPI2": 5.46,
+      "KPI3": 87.42,
+      "KPI4": 82.81,
+      "KPI5": 81.42,
+      "KPI6": 22.13
+    },
+    {
+      "grup": "2025",
+      "n_hari": 59,
+      "KPI1": 1.69,
+      "KPI2": 6.78,
+      "KPI3": 65.54,
+      "KPI4": 64.61,
+      "KPI5": 93.22,
+      "KPI6": 1.69
+    }
+  ],
+  "per_musim": [
+    {
+      "grup": "Musim Hujan",
+      "n_hari": 788,
+      "KPI1": 19.16,
+      "KPI2": 4.57,
+      "KPI3": 82.0,
+      "KPI4": 78.91,
+      "KPI5": 84.64,
+      "KPI6": 46.57
+    },
+    {
+      "grup": "Musim Kemarau",
+      "n_hari": 730,
+      "KPI1": 52.05,
+      "KPI2": 0.0,
+      "KPI3": 102.28,
+      "KPI4": 101.41,
+      "KPI5": 95.07,
+      "KPI6": 67.26
+    }
+  ],
+  "per_jenis_hari": [
+    {
+      "grup": "Weekday",
+      "n_hari": 1085,
+      "KPI1": 35.3,
+      "KPI2": 2.67,
+      "KPI3": 91.65,
+      "KPI4": 89.49,
+      "KPI5": 89.31,
+      "KPI6": 55.67
+    },
+    {
+      "grup": "Weekend",
+      "n_hari": 433,
+      "KPI1": 34.18,
+      "KPI2": 1.62,
+      "KPI3": 92.01,
+      "KPI4": 90.36,
+      "KPI5": 90.53,
+      "KPI6": 58.66
+    }
+  ],
+  "per_stasiun": [
+    {
+      "grup": "DKI1",
+      "n_hari": 64,
+      "KPI1": 4.69,
+      "KPI2": 34.38,
+      "KPI3": 73.69,
+      "KPI4": 66.17,
+      "KPI5": 62.5,
+      "KPI6": 0.0
+    },
+    {
+      "grup": "DKI2",
+      "n_hari": 181,
+      "KPI1": 12.71,
+      "KPI2": 2.76,
+      "KPI3": 78.99,
+      "KPI4": 72.71,
+      "KPI5": 58.01,
+      "KPI6": 0.0
+    },
+    {
+      "grup": "DKI3",
+      "n_hari": 217,
+      "KPI1": 8.76,
+      "KPI2": 1.84,
+      "KPI3": 75.62,
+      "KPI4": 71.0,
+      "KPI5": 83.87,
+      "KPI6": 0.0
+    },
+    {
+      "grup": "DKI4",
+      "n_hari": 858,
+      "KPI1": 48.37,
+      "KPI2": 0.35,
+      "KPI3": 99.73,
+      "KPI4": 99.34,
+      "KPI5": 98.95,
+      "KPI6": 100.0
+    },
+    {
+      "grup": "DKI5",
+      "n_hari": 198,
+      "KPI1": 35.86,
+      "KPI2": 1.01,
+      "KPI3": 92.36,
+      "KPI4": 91.52,
+      "KPI5": 93.43,
+      "KPI6": 0.0
+    }
+  ]
+}
