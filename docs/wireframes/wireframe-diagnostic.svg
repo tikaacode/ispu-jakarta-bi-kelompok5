@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="960" viewBox="0 0 1440 960">
+  <rect width="1440" height="960" fill="#f5f8fc"/>
+  <rect width="230" height="960" fill="#fff"/>
+  <path d="M230 0V960" stroke="#e3ebf3"/>
+  <rect x="28" y="28" width="36" height="36" rx="11" fill="#eaf4fc"/>
+  <rect x="39" y="43" width="4" height="12" rx="2" fill="#438bc5"/>
+  <rect x="47" y="36" width="4" height="19" rx="2" fill="#70b1d5"/>
+  <rect x="55" y="40" width="4" height="15" rx="2" fill="#245d93"/>
+  <text x="75" y="48" font-family="Arial" font-size="20" font-weight="700" fill="#162c46">udara<tspan fill="#438bc5">kita</tspan></text>
+  <text x="30" y="102" font-family="Arial" font-size="11" letter-spacing="1.5" fill="#8ea3ba">WORKSPACE</text>
+  <text x="40" y="145" font-family="Arial" font-size="14" fill="#5a6e85">▦  Ringkasan</text>
+  <text x="40" y="190" font-family="Arial" font-size="14" fill="#5a6e85">⌁  Analisis</text>
+  <rect x="14" y="210" width="202" height="42" rx="9" fill="#eaf4fc"/>
+  <text x="40" y="236" font-family="Arial" font-size="14" font-weight="600" fill="#245d93">☷  Detail &amp; kualitas data</text>
+
+  <!-- Topbar -->
+  <text x="270" y="43" font-family="Arial" font-size="12" fill="#6c7f94">Business Intelligence  /  <tspan fill="#496783" font-weight="700">Detail &amp; kualitas data</tspan></text>
+  <circle cx="1095" cy="39" r="4" fill="#2c9471"/>
+  <text x="1107" y="43" font-family="Arial" font-size="12" fill="#5a6e85">Data historis</text>
+  <rect x="1195" y="23" width="96" height="32" rx="8" fill="#fff" stroke="#e3ebf3"/>
+  <text x="1210" y="43" font-family="Arial" font-size="12" font-weight="600" fill="#3a5875">☾ Mode gelap</text>
+  <rect x="1301" y="23" width="97" height="32" rx="8" fill="#fff" stroke="#e3ebf3"/>
+  <text x="1315" y="43" font-family="Arial" font-size="12" font-weight="600" fill="#3a5875">↺ Reset filter</text>
+  <path d="M270 66H1398" stroke="#e3ebf3"/>
+
+  <!-- Page header -->
+  <text x="270" y="102" font-family="Arial" font-size="11" font-weight="700" letter-spacing="1.2" fill="#4387c8">PEMANTAUAN KUALITAS UDARA · DKI JAKARTA</text>
+  <text x="270" y="138" font-family="Arial" font-size="30" font-weight="700" fill="#1b3551">Detail pemantauan dan kualitas data</text>
+  <text x="270" y="164" font-family="Arial" font-size="14" fill="#5a6e85">Telusuri catatan harian dan periksa kelengkapan data parameter.</text>
+
+  <!-- 3 Quality summary cards -->
+  <g fill="#fff" stroke="#e3ebf3">
+    <rect x="270" y="186" width="366" height="88" rx="12"/>
+    <rect x="651" y="186" width="366" height="88" rx="12"/>
+    <rect x="1032" y="186" width="366" height="88" rx="12"/>
+  </g>
+  <g font-family="Arial" fill="#5a6e85" font-size="12">
+    <text x="292" y="212">Hari valid KPI</text>
+    <text x="673" y="212">Rata-rata kelengkapan parameter</text>
+    <text x="1054" y="212">Anomali kategori sumber</text>
+  </g>
+  <g font-family="Arial" font-size="22" font-weight="700" fill="#1b3551">
+    <text x="292" y="244">1.518</text>
+    <text x="673" y="244">96,94%</text>
+    <text x="1054" y="244">20</text>
+  </g>
+
+  <!-- Completeness & Notes -->
+  <rect x="270" y="290" width="554" height="236" rx="14" fill="#fff" stroke="#e3ebf3"/>
+  <rect x="844" y="290" width="554" height="236" rx="14" fill="#fff" stroke="#e3ebf3"/>
+  <text x="292" y="320" font-family="Arial" font-size="14" font-weight="700" fill="#1b3551">Kelengkapan parameter polutan</text>
+  <text x="866" y="320" font-family="Arial" font-size="14" font-weight="700" fill="#1b3551">Catatan kualitas data</text>
+
+  <g font-family="Arial" font-size="11" fill="#6b7f94">
+    <text x="304" y="362">PM2.5</text><text x="304" y="392">PM10</text><text x="304" y="422">SO₂</text><text x="304" y="452">CO</text><text x="304" y="482">O₃</text>
+  </g>
+  <g fill="#eff5fa">
+    <rect x="360" y="350" width="380" height="14" rx="4"/>
+    <rect x="360" y="380" width="380" height="14" rx="4"/>
+    <rect x="360" y="410" width="380" height="14" rx="4"/>
+    <rect x="360" y="440" width="380" height="14" rx="4"/>
+    <rect x="360" y="470" width="380" height="14" rx="4"/>
+  </g>
+  <g fill="#6ca9d0">
+    <rect x="360" y="350" width="379" height="14" rx="4"/>
+    <rect x="360" y="380" width="330" height="14" rx="4"/>
+    <rect x="360" y="410" width="374" height="14" rx="4"/>
+    <rect x="360" y="440" width="374" height="14" rx="4"/>
+    <rect x="360" y="470" width="374" height="14" rx="4"/>
+  </g>
+  <g fill="#f7fafc" stroke="#edf2f6">
+    <rect x="866" y="340" width="510" height="40" rx="8"/>
+    <rect x="866" y="388" width="510" height="40" rx="8"/>
+    <rect x="866" y="436" width="510" height="40" rx="8"/>
+    <rect x="866" y="484" width="510" height="32" rx="8"/>
+  </g>
+
+  <!-- Daily table (9 columns) -->
+  <rect x="270" y="542" width="1128" height="366" rx="14" fill="#fff" stroke="#e3ebf3"/>
+  <text x="292" y="572" font-family="Arial" font-size="14" font-weight="700" fill="#1b3551">Rincian pemantauan harian</text>
+  <rect x="1160" y="554" width="215" height="32" rx="7" fill="#fbfdff" stroke="#e3ebf3"/>
+  <text x="1174" y="574" font-family="Arial" font-size="11" fill="#8ea3ba">Cari tanggal / stasiun…</text>
+  <rect x="292" y="596" width="1084" height="36" rx="6" fill="#f7fafc"/>
+  <g stroke="#edf1f5">
+    <path d="M292 632H1376 M292 678H1376 M292 724H1376 M292 770H1376 M292 816H1376 M292 862H1376"/>
+  </g>
+  <g fill="#5a6e85" font-family="Arial" font-size="11" font-weight="700">
+    <text x="306" y="618">Tanggal</text>
+    <text x="415" y="618">Stasiun</text>
+    <text x="550" y="618">Jenis hari</text>
+    <text x="660" y="618">Musim</text>
+    <text x="780" y="618">Max ISPU</text>
+    <text x="885" y="618">Polutan kritis</text>
+    <text x="1005" y="618">Kategori sumber</text>
+    <text x="1150" y="618">Kelengkapan</text>
+    <text x="1270" y="618">Status KPI</text>
+  </g>
+
+  <text x="270" y="936" font-family="Arial" font-size="11" fill="#6c7f94">Wireframe diperbarui · Halaman Detail &amp; kualitas data (96,94% kelengkapan, 9 kolom tabel).</text>
+</svg>

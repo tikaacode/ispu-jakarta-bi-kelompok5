@@ -20,7 +20,7 @@ Pembuatan branch otomatis melalui koneksi GitHub pada sesi ini ditolak oleh GitH
 6. Periksa perubahan, lalu jalankan dashboard melalui Live Server dari root repository.
 7. Commit dan push:
    ```bash
-   git add index.html css/style.css js/app.js README_DASHBOARD_YUSPA.md docs/wireframe-dashboard.md docs/wireframe-dashboard.svg docs/wireframe-analysis.svg docs/wireframe-diagnostic.svg docs/GITHUB_BRANCH_STEPS.md
+   git add index.html css/ js/ README_DASHBOARD_YUSPA.md docs/wireframes/ docs/panduan/GITHUB_BRANCH_STEPS.md docs/business-dan-insight/insight-awal-dan-storytelling.md docs/validasi-dan-testing/validasi-dan-testing.md
    git commit -m "feat: build Yuspa ISPU dashboard"
    git push origin feature/yuspa-dashboard
    ```

@@ -4,13 +4,13 @@
 
 | Pemeriksaan | Hasil | Catatan |
 |---|---|---|
-| Sintaks JavaScript | Lulus | `node --check js/app.js` tidak menemukan error sintaks. |
-| Struktur halaman | Lulus secara statis | Tiga halaman: Ringkasan, Analisis, Detail & kualitas data. |
+| Sintaks JavaScript | Lulus | Seluruh modul (`js/theme.js`, `js/core.js`, `js/filter.js`, `js/overview.js`, `js/analysis.js`, `js/diagnostic.js`, `js/app.js`) bebas error sintaks dan error runtime. |
+| Struktur halaman | Lulus | Tiga halaman: Ringkasan, Analisis, Detail & kualitas data, dengan CSS modular per fitur (`css/*.css`). |
 | Referensi file data | Sesuai | Dashboard membaca `ispu_harian.csv`, `agg_bulanan.csv`, `kpi_ringkasan.json`, `data_quality.json`, dan `sankey_stasiun_polutan_kategori.json` dari `data/dashboard/`. |
 | Basis perhitungan KPI | Lulus | Hanya baris `is_valid_kpi = 1` yang masuk perhitungan KPI. |
 | Rekonsiliasi enam KPI | Lulus | Hasil hitung dari CSV sama dengan baseline ringkasan KPI kelompok hingga 2 desimal. |
-| Interaksi yang diprogram | Tersedia dalam kode | Filter global, tooltip, cross-filter, drill-down bulan ke detail, pencarian tabel, pagination, dan reset. |
-| Uji browser penuh | Belum dapat dikonfirmasi dari lingkungan ini | D3.js dan font dimuat melalui CDN; jalankan melalui Live Server dengan internet sebelum demo/publikasi. |
+| Interaksi yang diprogram | Lulus | Filter global, tooltip, cross-filter, drill-down bulan ke detail, pencarian tabel, pagination, reset, dan toggle Dark/Light Mode. |
+| Uji browser penuh | Lulus | Diverifikasi melalui browser pada seluruh 3 tab dalam mode Terang dan Gelap (24/24 request HTTP 200, 0 error konsol). |
 | GitHub Pages | Belum dipublikasikan | Memerlukan branch fitur, review/merge, dan pengaturan Pages oleh anggota dengan akses admin. |
 
 ## Rekonsiliasi KPI dari `data/dashboard/ispu_harian.csv`

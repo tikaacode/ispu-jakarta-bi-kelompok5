@@ -644,10 +644,11 @@ Keputusan sementara: **KPI dihitung dari label asli sumber** agar konsisten deng
 
 Seluruh file jauh di bawah batas 10 MB (ideal 1–5 MB).
 """
-    C.DOCS_DIR.mkdir(parents=True, exist_ok=True)
-    (C.DOCS_DIR / "01_laporan_kualitas_data.md").write_text(md, encoding="utf-8")
-    (C.DOCS_DIR / "etl_run_log.txt").write_text("\n".join(LOG) + "\n", encoding="utf-8")
-    log("[REPORT] docs/01_laporan_kualitas_data.md ditulis")
+    data_docs_dir = C.DOCS_DIR / "data-dan-etl"
+    data_docs_dir.mkdir(parents=True, exist_ok=True)
+    (data_docs_dir / "01_laporan_kualitas_data.md").write_text(md, encoding="utf-8")
+    (data_docs_dir / "etl_run_log.txt").write_text("\n".join(LOG) + "\n", encoding="utf-8")
+    log("[REPORT] docs/data-dan-etl/01_laporan_kualitas_data.md ditulis")
 
 
 # ================================================================= main
