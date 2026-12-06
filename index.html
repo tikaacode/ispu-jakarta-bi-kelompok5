@@ -3,12 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <script>try{document.querySelector('meta[name="color-scheme"]').content=localStorage.getItem('color-scheme')||'light dark';}catch{}</script>
   <meta name="description" content="Dashboard Business Intelligence untuk memantau kualitas udara DKI Jakarta berdasarkan data ISPU historis.">
   <title>ISPU Jakarta | Dashboard Kualitas Udara</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/filter.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/overview.css">
+  <link rel="stylesheet" href="css/analysis.css">
+  <link rel="stylesheet" href="css/diagnostic.css">
+  <link rel="stylesheet" href="css/responsive.css">
   <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
 </head>
 <body>
@@ -34,7 +42,14 @@
       <header class="topbar">
         <div class="mobile-brand"><span class="brand-mark"><span></span><span></span><span></span></span><strong>udarakita</strong></div>
         <div class="breadcrumbs"><span>Business Intelligence</span><i>/</i><strong id="crumb-current">Ringkasan</strong></div>
-        <div class="top-actions"><span class="live-indicator"><span></span> Data historis</span><button id="reset-all" class="reset-button" type="button">↺ <span>Reset filter</span></button></div>
+        <div class="top-actions">
+          <span class="live-indicator"><span></span> Data historis</span>
+          <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Beralih ke mode gelap" aria-pressed="false">
+            <span class="icon-dark" aria-hidden="true">☾ <span class="theme-toggle-label">Mode gelap</span></span>
+            <span class="icon-light" aria-hidden="true">☀ <span class="theme-toggle-label">Mode terang</span></span>
+          </button>
+          <button id="reset-all" class="reset-button" type="button">↺ <span>Reset filter</span></button>
+        </div>
       </header>
 
       <section class="page-head">
@@ -89,6 +104,12 @@
   </div>
   <div class="tooltip" id="tooltip" role="status" aria-live="polite"></div>
   <div class="toast" id="toast" role="status"></div>
-  <script src="js/app.js"></script>
+  <script defer src="js/theme.js"></script>
+  <script defer src="js/core.js"></script>
+  <script defer src="js/filter.js"></script>
+  <script defer src="js/overview.js"></script>
+  <script defer src="js/analysis.js"></script>
+  <script defer src="js/diagnostic.js"></script>
+  <script defer src="js/app.js"></script>
 </body>
 </html>

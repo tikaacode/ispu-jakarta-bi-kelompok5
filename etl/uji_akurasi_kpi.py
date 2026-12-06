@@ -238,12 +238,14 @@ Toleransi: A, B, dan C harus identik (selisih < 1e-9). Terhadap dokumen Tugas 1 
 
 ## 4. Lembar skenario uji dashboard (untuk Fase 6)
 
-Nilai di bawah adalah angka yang **harus muncul** di dashboard D3.js saat filter diterapkan. Saat demo progres, Developer menerapkan filter yang sama, lalu Anggota 2 mengisi kolom `nilai_di_dashboard` dan `status` (file yang bisa diisi: `docs/lembar_uji_akurasi_dashboard.csv`).
+Nilai di bawah adalah angka yang **harus muncul** di dashboard D3.js saat filter diterapkan. Saat demo progres, Developer menerapkan filter yang sama, lalu Anggota 2 mengisi kolom `nilai_di_dashboard` dan `status` (file yang bisa diisi: `docs/validasi-dan-testing/lembar_uji_akurasi_dashboard.csv`).
 
 {md_table(lembar_df)}
 """
-    (C.DOCS_DIR / "05_hasil_uji_akurasi_kpi.md").write_text(md, encoding="utf-8")
-    print(f"Uji akurasi: {n_lulus}/{len(hasil_df)} LULUS -> docs/05_hasil_uji_akurasi_kpi.md")
+    validasi_docs_dir = C.DOCS_DIR / "validasi-dan-testing"
+    validasi_docs_dir.mkdir(parents=True, exist_ok=True)
+    (validasi_docs_dir / "05_hasil_uji_akurasi_kpi.md").write_text(md, encoding="utf-8")
+    print(f"Uji akurasi: {n_lulus}/{len(hasil_df)} LULUS -> docs/validasi-dan-testing/05_hasil_uji_akurasi_kpi.md")
     gagal = hasil_df[hasil_df["status"] == "GAGAL"]
     if len(gagal):
         print(gagal.to_string())

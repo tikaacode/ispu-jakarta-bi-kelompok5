@@ -17,6 +17,23 @@ Dashboard Business Intelligence interaktif berbasis D3.js untuk analisis Indeks 
 ## Struktur Proyek
 ```
 ispu-jakarta-bi-kelompok5/
+├── css/                                     # Stylesheet modular per fitur & tema (light/dark)
+│   ├── base.css
+│   ├── filter.css
+│   ├── components.css
+│   ├── overview.css
+│   ├── analysis.css
+│   ├── diagnostic.css
+│   └── responsive.css
+├── js/                                      # Modul JavaScript D3.js per fitur & tema
+│   ├── theme.js
+│   ├── core.js
+│   ├── filter.js
+│   ├── overview.js
+│   ├── analysis.js
+│   ├── diagnostic.js
+│   └── app.js
+├── index.html                               # Halaman utama dashboard BI
 ├── data/
 │   ├── raw/
 │   │   └── ispu_dki_per_stasiun.xlsx        # Data mentah 6 sheet (2010–2025, 5.538 baris)
@@ -37,14 +54,25 @@ ispu-jakarta-bi-kelompok5/
 │       ├── sankey_stasiun_polutan_kategori.json
 │       └── data_quality.json
 ├── docs/
-│   ├── Business_Understanding_dan_KPI.pdf   # Luaran Fase 1–2 (Tugas 1)
-│   ├── 01_laporan_kualitas_data.md          # Luaran Fase 3: Profiling & kualitas data
-│   ├── 02_data_dictionary.md                # Luaran Fase 3: Kamus data lengkap
-│   ├── 03_peta_integrasi_dan_etl.md         # Luaran Fase 3: Peta integrasi & alur ETL
-│   ├── 04_model_data_star_schema.md         # Luaran Fase 4: Diagram & desain star schema
-│   ├── 05_hasil_uji_akurasi_kpi.md          # Luaran Uji Akurasi: 30/30 LULUS
-│   ├── lembar_uji_akurasi_dashboard.csv     # Lembar 10 skenario filter untuk verifikasi D3.js (Fase 6)
-│   └── etl_run_log.txt                      # Log eksekusi ETL terakhir
+│   ├── business-dan-insight/
+│   │   ├── Business_Understanding_dan_KPI.pdf   # Luaran Fase 1–2 (Tugas 1)
+│   │   └── insight-awal-dan-storytelling.md     # Ringkasan insight & batasan interpretasi
+│   ├── data-dan-etl/
+│   │   ├── 01_laporan_kualitas_data.md          # Luaran Fase 3: Profiling & kualitas data
+│   │   ├── 02_data_dictionary.md                # Luaran Fase 3: Kamus data lengkap
+│   │   ├── 03_peta_integrasi_dan_etl.md         # Luaran Fase 3: Peta integrasi & alur ETL
+│   │   ├── 04_model_data_star_schema.md         # Luaran Fase 4: Diagram & desain star schema
+│   │   └── etl_run_log.txt                      # Log eksekusi ETL terakhir
+│   ├── validasi-dan-testing/
+│   │   ├── 05_hasil_uji_akurasi_kpi.md          # Luaran Uji Akurasi: 30/30 LULUS
+│   │   ├── lembar_uji_akurasi_dashboard.csv     # Lembar 10 skenario filter untuk verifikasi D3.js (Fase 6)
+│   │   ├── validasi-dan-testing.md              # Rekonsiliasi KPI & checklist pengujian manual
+│   │   └── laporan-uji-kegunaan-dan-kompatibilitas.md  # Uji kegunaan (3–5 pengguna), performa & lintas peramban
+│   ├── wireframes/
+│   │   ├── wireframe-dashboard.md               # Rancangan struktur tiga halaman & interaksi
+│   │   └── wireframe-*.{png,svg}                # Wireframe visual tiap halaman
+│   └── panduan/
+│       └── GITHUB_BRANCH_STEPS.md               # Langkah membuat branch fitur & upload perubahan
 ├── etl/
 │   ├── config.py                            # Aturan bisnis, pemetaan stasiun, target KPI
 │   ├── etl_pipeline.py                      # Pipeline ETL (Extract, Profile, Transform, Model, Load, Export)
@@ -72,4 +100,4 @@ Untuk **Anggota 3 (Developer)** dan **Anggota 4 (UX Designer)**, seluruh data un
 - `ispu_harian.csv` → Filter global, *cross-filtering*, *brush*, dan tab *Detail/Diagnostic* (**wajib filter `is_valid_kpi == 1`** saat menghitung KPI).
 - `data_quality.json` → Panel transparansi kualitas data & integrasi.
 
-Detail lengkap definisi kolom ada di `docs/02_data_dictionary.md`, dan acuan pengecekan angka filter ada di `docs/lembar_uji_akurasi_dashboard.csv`.
+Detail lengkap definisi kolom ada di `docs/data-dan-etl/02_data_dictionary.md`, dan acuan pengecekan angka filter ada di `docs/validasi-dan-testing/lembar_uji_akurasi_dashboard.csv`.

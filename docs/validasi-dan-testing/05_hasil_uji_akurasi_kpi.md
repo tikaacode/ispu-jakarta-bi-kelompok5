@@ -64,7 +64,7 @@ Toleransi: A, B, dan C harus identik (selisih < 1e-9). Terhadap dokumen Tugas 1 
 
 ## 4. Lembar skenario uji dashboard (untuk Fase 6)
 
-Nilai di bawah adalah angka yang **harus muncul** di dashboard D3.js saat filter diterapkan. Saat demo progres, Developer menerapkan filter yang sama, lalu Anggota 2 mengisi kolom `nilai_di_dashboard` dan `status` (file yang bisa diisi: `docs/lembar_uji_akurasi_dashboard.csv`).
+Nilai di bawah adalah angka yang **harus muncul** di dashboard D3.js saat filter diterapkan. Saat demo progres, Developer menerapkan filter yang sama, lalu Anggota 2 mengisi kolom `nilai_di_dashboard` dan `status` (file yang bisa diisi: `docs/validasi-dan-testing/lembar_uji_akurasi_dashboard.csv`).
 
 | skenario | filter | n_hari | KPI1 | KPI2 | KPI3 | KPI4 | KPI5 | KPI6 | nilai_di_dashboard | status |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |

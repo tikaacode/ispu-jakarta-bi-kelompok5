@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="960" viewBox="0 0 1440 960">
+  <rect width="1440" height="960" fill="#f5f8fc"/>
+  <rect x="0" y="0" width="230" height="960" fill="#fff"/>
+  <path d="M230 0V960" stroke="#e3ebf3"/>
+  <rect x="28" y="28" width="36" height="36" rx="11" fill="#eaf4fc"/>
+  <rect x="39" y="43" width="4" height="12" rx="2" fill="#438bc5"/>
+  <rect x="47" y="36" width="4" height="19" rx="2" fill="#70b1d5"/>
+  <rect x="55" y="40" width="4" height="15" rx="2" fill="#245d93"/>
+  <text x="75" y="48" font-family="Arial" font-size="20" font-weight="700" fill="#162c46">udara<tspan fill="#438bc5">kita</tspan></text>
+  <text x="30" y="102" font-family="Arial" font-size="11" letter-spacing="1.5" fill="#8ea3ba">WORKSPACE</text>
+  <rect x="14" y="119" width="202" height="42" rx="9" fill="#eaf4fc"/>
+  <text x="40" y="145" font-family="Arial" font-size="14" font-weight="600" fill="#245d93">▦  Ringkasan</text>
+  <text x="40" y="190" font-family="Arial" font-size="14" fill="#5a6e85">⌁  Analisis</text>
+  <text x="40" y="235" font-family="Arial" font-size="14" fill="#5a6e85">☷  Detail &amp; kualitas data</text>
+
+  <!-- Topbar -->
+  <text x="270" y="43" font-family="Arial" font-size="12" fill="#6c7f94">Business Intelligence  /  <tspan fill="#496783" font-weight="700">Ringkasan</tspan></text>
+  <circle cx="1095" cy="39" r="4" fill="#2c9471"/>
+  <text x="1107" y="43" font-family="Arial" font-size="12" fill="#5a6e85">Data historis</text>
+  <rect x="1195" y="23" width="96" height="32" rx="8" fill="#fff" stroke="#e3ebf3"/>
+  <text x="1210" y="43" font-family="Arial" font-size="12" font-weight="600" fill="#3a5875">☾ Mode gelap</text>
+  <rect x="1301" y="23" width="97" height="32" rx="8" fill="#fff" stroke="#e3ebf3"/>
+  <text x="1315" y="43" font-family="Arial" font-size="12" font-weight="600" fill="#3a5875">↺ Reset filter</text>
+  <path d="M270 66H1398" stroke="#e3ebf3"/>
+
+  <!-- Page header -->
+  <text x="270" y="102" font-family="Arial" font-size="11" font-weight="700" letter-spacing="1.2" fill="#4387c8">PEMANTAUAN KUALITAS UDARA · DKI JAKARTA</text>
+  <text x="270" y="138" font-family="Arial" font-size="30" font-weight="700" fill="#1b3551">Gambaran kualitas udara Jakarta</text>
+  <text x="270" y="164" font-family="Arial" font-size="14" fill="#5a6e85">Ringkasan kondisi ISPU, tren bulanan, dan indikator utama dari data historis.</text>
+  <rect x="1220" y="128" width="178" height="34" rx="9" fill="#fff" stroke="#e3ebf3"/>
+  <text x="1236" y="149" font-family="Arial" font-size="12" fill="#496783">◷  01 Jan 2021 – 28 Feb 2025</text>
+
+  <!-- Filter panel -->
+  <rect x="270" y="190" width="1128" height="114" rx="14" fill="#fff" stroke="#e3ebf3"/>
+  <text x="290" y="216" font-family="Arial" font-size="13" font-weight="700" fill="#1b3551">Filter data</text>
+  <text x="372" y="216" font-family="Arial" font-size="12" fill="#5a6e85">Perubahan filter diterapkan ke seluruh visual</text>
+  <rect x="1288" y="200" width="90" height="24" rx="12" fill="#eaf4fc"/>
+  <text x="1303" y="216" font-family="Arial" font-size="11" fill="#245d93">Semua data</text>
+  <text x="290" y="242" font-family="Arial" font-size="12" font-weight="600" fill="#5a6e85">Tahun</text>
+  <text x="565" y="242" font-family="Arial" font-size="12" font-weight="600" fill="#5a6e85">Stasiun</text>
+  <text x="840" y="242" font-family="Arial" font-size="12" font-weight="600" fill="#5a6e85">Musim</text>
+  <text x="1115" y="242" font-family="Arial" font-size="12" font-weight="600" fill="#5a6e85">Jenis hari</text>
+  <g fill="#fbfdff" stroke="#e3ebf3">
+    <rect x="290" y="252" width="245" height="36" rx="7"/>
+    <rect x="565" y="252" width="245" height="36" rx="7"/>
+    <rect x="840" y="252" width="245" height="36" rx="7"/>
+    <rect x="1115" y="252" width="263" height="36" rx="7"/>
+  </g>
+
+  <!-- KPI Section -->
+  <text x="270" y="338" font-family="Arial" font-size="18" font-weight="700" fill="#1b3551">Indikator utama</text>
+  <text x="1265" y="338" font-family="Arial" font-size="12" fill="#2c9471">● 1.518 hari valid KPI</text>
+  <g fill="#fff" stroke="#e3ebf3">
+    <rect x="270" y="356" width="360" height="118" rx="13"/>
+    <rect x="650" y="356" width="360" height="118" rx="13"/>
+    <rect x="1030" y="356" width="368" height="118" rx="13"/>
+    <rect x="270" y="488" width="360" height="118" rx="13"/>
+    <rect x="650" y="488" width="360" height="118" rx="13"/>
+    <rect x="1030" y="488" width="368" height="118" rx="13"/>
+  </g>
+  <g font-family="Arial" fill="#5a6e85" font-size="12" font-weight="600">
+    <text x="290" y="382">Hari tidak sehat &amp; sangat tidak sehat</text>
+    <text x="670" y="382">Hari dengan kualitas udara baik</text>
+    <text x="1050" y="382">Rata-rata skor Max ISPU harian</text>
+    <text x="290" y="514">Rata-rata indeks PM2.5 harian</text>
+    <text x="670" y="514">Dominasi PM2.5 sebagai polutan kritis</text>
+    <text x="1050" y="514">Pangsa hari puncak stasiun DKI4</text>
+  </g>
+  <g font-family="Arial" font-weight="700" font-size="25" fill="#1b3551">
+    <text x="290" y="426">34,98%</text>
+    <text x="670" y="426">2,37%</text>
+    <text x="1050" y="426">91,75 poin</text>
+    <text x="290" y="558">89,74 poin</text>
+    <text x="670" y="558">89,66%</text>
+    <text x="1050" y="558">56,52%</text>
+  </g>
+
+  <!-- Charts -->
+  <rect x="270" y="624" width="720" height="260" rx="14" fill="#fff" stroke="#e3ebf3"/>
+  <rect x="1010" y="624" width="388" height="260" rx="14" fill="#fff" stroke="#e3ebf3"/>
+  <text x="290" y="654" font-family="Arial" font-size="14" font-weight="700" fill="#1b3551">Perubahan ISPU dari bulan ke bulan</text>
+  <text x="1030" y="654" font-family="Arial" font-size="14" font-weight="700" fill="#1b3551">Komposisi kategori udara</text>
+  <path d="M320 815 L380 795 L440 800 L500 755 L560 765 L620 705 L680 735 L740 685 L800 720 L860 665 L930 690" fill="none" stroke="#438bc5" stroke-width="3"/>
+  <path d="M320 765 H950" stroke="#d6a34b" stroke-width="2" stroke-dasharray="6 5"/>
+  <g fill="#438bc5">
+    <circle cx="320" cy="815" r="4"/><circle cx="380" cy="795" r="4"/><circle cx="440" cy="800" r="4"/>
+    <circle cx="500" cy="755" r="4"/><circle cx="560" cy="765" r="4"/><circle cx="620" cy="705" r="4"/>
+    <circle cx="680" cy="735" r="4"/><circle cx="740" cy="685" r="4"/><circle cx="800" cy="720" r="4"/>
+    <circle cx="860" cy="665" r="4"/><circle cx="930" cy="690" r="4"/>
+  </g>
+  <circle cx="1204" cy="760" r="68" fill="none" stroke="#e3b14d" stroke-width="24" stroke-dasharray="110 317" transform="rotate(-90 1204 760)"/>
+  <circle cx="1204" cy="760" r="68" fill="none" stroke="#589bc8" stroke-width="24" stroke-dasharray="210 217" stroke-dashoffset="-110" transform="rotate(-90 1204 760)"/>
+  <circle cx="1204" cy="760" r="68" fill="none" stroke="#58a77b" stroke-width="24" stroke-dasharray="40 387" stroke-dashoffset="-320" transform="rotate(-90 1204 760)"/>
+  <text x="1204" y="758" text-anchor="middle" font-family="Arial" font-size="20" font-weight="700" fill="#1b3551">1.518</text>
+  <text x="1204" y="776" text-anchor="middle" font-family="Arial" font-size="11" fill="#6b7f94">hari valid</text>
+
+  <text x="270" y="925" font-family="Arial" font-size="11" fill="#6c7f94">Wireframe diperbarui · Dashboard BI ISPU Jakarta (Mode Terang / Mode Gelap).</text>
+</svg>
