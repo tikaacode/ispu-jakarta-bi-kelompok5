@@ -1,0 +1,7 @@
+kategori_key,nama_kategori,batas_bawah,batas_atas,urutan_keparahan,warna_standar,is_tidak_sehat
+0,TIDAK ADA DATA,,,9,Abu-abu,0
+1,BAIK,0,50,1,Hijau,0
+2,SEDANG,51,100,2,Biru,0
+3,TIDAK SEHAT,101,200,3,Kuning,1
+4,SANGAT TIDAK SEHAT,201,300,4,Merah,1
+5,BERBAHAYA,301,,5,Hitam,0
