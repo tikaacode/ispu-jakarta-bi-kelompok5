@@ -1,0 +1,12 @@
+/* Analysis page: comparison charts & Sankey diagram */
+.two-col .chart-card {
+  min-height: 282px;
+}
+
+.sankey-card {
+  margin-top: 14px;
+}
+
+.sankey-wrap {
+  min-height: 310px;
+}

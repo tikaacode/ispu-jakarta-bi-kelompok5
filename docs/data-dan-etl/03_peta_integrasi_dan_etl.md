@@ -26,7 +26,7 @@ data/raw/ispu_dki_per_stasiun.xlsx (6 sheet, 5.538 baris, 2010–2025)
    │
    └─► [4. EXPORT & VERIFY]
           ├─ Denormalisasi ringan untuk D3.js -> data/dashboard/* (< 260 KB total)
-          ├─ Uji akurasi 4 jalur (etl/uji_akurasi_kpi.py) -> docs/05_hasil_uji_akurasi_kpi.md
+          ├─ Uji akurasi 4 jalur (etl/uji_akurasi_kpi.py) -> docs/validasi-dan-testing/05_hasil_uji_akurasi_kpi.md
           └─ (Opsional Level 3) Join dim_stasiun.kode_wilayah_bps <-> data/external/jakarta_kota.geojson
 ```
 
