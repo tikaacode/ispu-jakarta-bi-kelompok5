@@ -29,6 +29,13 @@ Jangan membuka file dengan klik ganda (`file://`) karena browser dapat memblokir
 - Klik nama node pada diagram alur untuk menerapkan pilihan silang.
 - Tooltip pada elemen grafik.
 - Reset filter global dan pilihan silang.
+- Toggle **Mode gelap / Mode terang** (`theme.js` + CSS `light-dark()`) yang mengikuti preferensi sistem secara default dan menyimpan pilihan manual di `localStorage`.
+
+## Struktur kode dashboard
+
+- `index.html` — kerangka halaman, filter global, dan 3 view utama.
+- `css/` — terpecah per fitur: `base.css`, `filter.css`, `components.css`, `overview.css`, `analysis.css`, `diagnostic.css`, dan `responsive.css`.
+- `js/` — terpecah per fitur: `theme.js`, `core.js`, `filter.js`, `overview.js`, `analysis.js`, `diagnostic.js`, dan `app.js`.
 
 ## Aturan perhitungan
 
@@ -38,11 +45,12 @@ Target yang ditampilkan pada kartu adalah target pada KPI ringkasan repository. 
 
 ## File tambahan
 
-- `docs/wireframe-dashboard.md` — rancangan struktur tiga halaman dan interaksi.
-- `docs/wireframe-dashboard.svg`, `docs/wireframe-analysis.svg`, `docs/wireframe-diagnostic.svg` — wireframe visual tiap halaman.
-- `docs/GITHUB_BRANCH_STEPS.md` — langkah membuat branch fitur dan mengunggah perubahan.
-- `docs/insight-awal-dan-storytelling.md` — angka ringkasan, insight awal, dan batasan interpretasi untuk narasi presentasi.
-- `docs/validasi-dan-testing.md` — rekonsiliasi KPI dan checklist pengujian manual.
+- `docs/wireframes/wireframe-dashboard.md` — rancangan struktur tiga halaman dan interaksi.
+- `docs/wireframes/wireframe-dashboard.svg`, `docs/wireframes/wireframe-analysis.svg`, `docs/wireframes/wireframe-diagnostic.svg` — wireframe visual tiap halaman.
+- `docs/panduan/GITHUB_BRANCH_STEPS.md` — langkah membuat branch fitur dan mengunggah perubahan.
+- `docs/business-dan-insight/insight-awal-dan-storytelling.md` — angka ringkasan, insight awal, dan batasan interpretasi untuk narasi presentasi.
+- `docs/validasi-dan-testing/validasi-dan-testing.md` — rekonsiliasi KPI dan checklist pengujian manual.
+- `docs/validasi-dan-testing/laporan-uji-kegunaan-dan-kompatibilitas.md` — laporan uji kegunaan (3–5 pengguna), uji performa, dan uji lintas peramban.
 
 ## Deployment GitHub Pages
 
