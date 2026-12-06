@@ -1,0 +1,8 @@
+polutan_key,kode_polutan,nama_polutan,kelompok
+0,N/A,Tidak ada data,Tidak ada
+1,PM25,Partikulat halus PM2.5,Partikulat
+2,PM10,Partikulat PM10,Partikulat
+3,SO2,Sulfur dioksida,Gas
+4,CO,Karbon monoksida,Gas
+5,O3,Ozon permukaan,Gas
+6,NO2,Nitrogen dioksida,Gas

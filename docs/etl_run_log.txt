@@ -1,0 +1,12 @@
+[EXTRACT] DKI1 Bunderan HI       531 baris
+[EXTRACT] DKI2 Kelapa Gading    1137 baris
+[EXTRACT] DKI3 Jagakarsa        1116 baris
+[EXTRACT] DKI4 Lubang Buaya     1674 baris
+[EXTRACT] DKI5 Kebon Jeruk      1079 baris
+[EXTRACT] Tanpa Stasiun            1 baris
+[EXTRACT] Total union 6 sheet: 5538 baris
+[PROFILE] 5538 baris mentah, 1520 baris periode fokus, 0 duplikat tanggal, 0 hari kalender hilang
+[TRANSFORM] fokus=1520 baris, valid KPI=1518, anomali kategori fokus=20, anomali critical fokus=0
+[MODEL] fakta=1520 baris, fan-out=TIDAK, total ukuran sama=True, match rate min=100.00%
+[LOAD] SQLite ispu_dw.sqlite: {'dim_waktu': 1520, 'dim_stasiun': 6, 'dim_polutan': 7, 'dim_kategori': 6, 'fact_ispu_harian': 1520}, pelanggaran FK=0
+[EXPORT] dashboard files: {'agg_bulanan.csv': '3.5 KB', 'data_quality.json': '1.1 KB', 'ispu_harian.csv': '245.8 KB', 'kpi_ringkasan.json': '4.8 KB', 'sankey_stasiun_polutan_kategori.json': '3.3 KB'}
