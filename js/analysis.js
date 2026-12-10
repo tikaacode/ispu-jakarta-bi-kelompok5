@@ -4,6 +4,10 @@
   const I = window.ISPU;
 
   function renderWeekday(rows) {
+    if (!rows.length) {
+      I.empty('#weekday-chart');
+      return;
+    }
     const data = ['Weekday', 'Weekend'].map(k => ({
       label: k === 'Weekday' ? 'Hari kerja' : 'Akhir pekan',
       value: I.avg(rows.filter(d => d.jenis_hari === k), 'max'),
@@ -14,6 +18,10 @@
   }
 
   function renderSeason(rows) {
+    if (!rows.length) {
+      I.empty('#season-chart');
+      return;
+    }
     const data = ['Musim Hujan', 'Musim Kemarau'].map(k => ({
       label: k,
       value: I.avg(rows.filter(d => d.musim === k), 'max'),
@@ -100,8 +108,8 @@
     const labelColor = I.cssVar('--chart-label', '#5c748c');
     const headerColor = I.cssVar('--chart-muted', '#93a3b3');
     const { svg, w, h } = I.svgRoot('#sankey-chart', 300);
-    const left = 86;
-    const right = 136;
+    const left = Math.min(86, w * 0.25);
+    const right = Math.min(136, Math.max(72, w * 0.28));
     const top = 26;
     const bottom = 20;
     const nodeW = 13;
@@ -145,6 +153,7 @@
     const offsetOut = {};
     const offsetIn = {};
     const g = svg.append('g');
+    const nodeLabels = [[], [], []];
 
     allLinks.sort((a, b) => a.value - b.value).forEach(l => {
       const s = pos[`${l.layer}:${l.source}`];
@@ -178,7 +187,20 @@
     Object.values(pos).forEach(n => {
       const isStation = n.layer === 0;
       const isPol = n.layer === 1;
-      g.append('rect')
+      const activateNode = () => {
+        if (isStation) {
+          I.state.station = n.name;
+          document.getElementById('filter-station').value = n.name;
+        } else if (isPol) {
+          I.state.pollutant = n.name;
+        } else {
+          I.state.category = n.name;
+        }
+        I.state.month = 'all';
+        I.render();
+        I.showToast(`Pilihan ${n.name} diterapkan`);
+      };
+      const node = g.append('rect')
         .attr('x', n.x)
         .attr('y', n.y)
         .attr('width', nodeW)
@@ -186,37 +208,62 @@
         .attr('rx', 3)
         .attr('fill', n.layer === 2 ? I.categoryColor(n.name) : isPol ? '#77a9ce' : '#3d83ba')
         .attr('class', 'chart-mark')
-        .on('click', () => {
-          if (isStation) {
-            I.state.station = n.name;
-            document.getElementById('filter-station').value = n.name;
-          } else if (isPol) {
-            I.state.pollutant = n.name;
-          } else {
-            I.state.category = n.name;
-          }
-          I.state.month = 'all';
-          I.render();
-          I.showToast(`Pilihan ${n.name} diterapkan`);
-        });
+        .on('click', activateNode);
+      I.bindKeyboardActivation(node, `Terapkan filter ${n.name}`, activateNode);
 
-      const anchor = n.layer === 0 ? 'end' : 'start';
-      const x = n.layer === 0 ? n.x - 8 : n.x + nodeW + 8;
-      g.append('text')
-        .attr('x', x)
-        .attr('y', n.y + n.h / 2 + 4)
-        .attr('text-anchor', anchor)
-        .attr('font-size', 11)
+      const labelX = n.layer === 0 ? n.x - 8 : n.layer === 2 ? n.x - 8 : n.x + nodeW + 8;
+      const labelAnchor = n.layer === 0 || n.layer === 2 ? 'end' : 'start';
+      const categoryLines = n.layer === 2 && w < 360
+        ? ({ 'SANGAT TIDAK SEHAT': ['SANGAT', 'TIDAK', 'SEHAT'], 'TIDAK SEHAT': ['TIDAK', 'SEHAT'] }[n.name] || [n.name])
+        : [n.name];
+      const label = g.append('text')
+        .attr('class', 'sankey-node-label')
+        .attr('data-layer', n.layer)
+        .attr('x', labelX)
+        .attr('y', n.y + n.h / 2 + 4 - (categoryLines.length - 1) * 5)
+        .attr('text-anchor', labelAnchor)
+        .attr('font-size', w < 360 ? 10 : 11)
         .attr('font-weight', 600)
-        .attr('fill', labelColor)
-        .text(n.name);
+        .attr('fill', labelColor);
+      if (categoryLines.length > 1) {
+        label.selectAll('tspan')
+          .data(categoryLines)
+          .join('tspan')
+          .attr('x', labelX)
+          .attr('dy', (d, i) => (i === 0 ? 0 : 10))
+          .text(d => d);
+      } else {
+        label.text(n.name);
+      }
+      nodeLabels[n.layer].push(label.node());
     });
 
-    ['Stasiun', 'Polutan kritis', 'Kategori'].forEach((label, i) => {
+    nodeLabels.forEach(labels => {
+      labels.sort((a, b) => a.getBBox().y - b.getBBox().y);
+      let previousBottom = top;
+      labels.forEach(label => {
+        let box = label.getBBox();
+        const shift = Math.max(0, previousBottom + 2 - box.y);
+        if (shift) {
+          label.setAttribute('y', Number(label.getAttribute('y')) + shift);
+          box = label.getBBox();
+        }
+        previousBottom = box.y + box.height;
+      });
+      const shiftUp = Math.max(0, previousBottom - (h - bottom));
+      if (shiftUp) {
+        labels.forEach(label => {
+          label.setAttribute('y', Number(label.getAttribute('y')) - shiftUp);
+        });
+      }
+    });
+
+    const layerLabels = w < 360 ? ['Stasiun', 'Polutan', 'Kategori'] : ['Stasiun', 'Polutan kritis', 'Kategori'];
+    layerLabels.forEach((label, i) => {
       svg.append('text')
         .attr('x', layerX[i])
         .attr('y', 11)
-        .attr('font-size', 10)
+        .attr('font-size', w < 360 ? 9 : 10)
         .attr('font-weight', 700)
         .attr('fill', headerColor)
         .text(label.toUpperCase());

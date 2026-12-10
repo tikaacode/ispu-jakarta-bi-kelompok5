@@ -29,7 +29,7 @@ Jangan membuka file dengan klik ganda (`file://`) karena browser dapat memblokir
 - Klik nama node pada diagram alur untuk menerapkan pilihan silang.
 - Tooltip pada elemen grafik.
 - Reset filter global dan pilihan silang.
-- Toggle **Mode gelap / Mode terang** (`theme.js` + CSS `light-dark()`) yang mengikuti preferensi sistem secara default dan menyimpan pilihan manual di `localStorage`.
+- Tampilan dimulai pada **Mode terang**; toggle **Mode gelap / Mode terang** (`theme.js` + CSS `light-dark()`) menyimpan pilihan terakhir di `localStorage`.
 
 ## Struktur kode dashboard
 
