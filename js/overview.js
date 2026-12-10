@@ -4,7 +4,7 @@
   const I = window.ISPU;
 
   function renderKpis(rows) {
-    const cards = I.KPI_DEFS.map(k => ({ ...k, value: k.calc(rows) }));
+    const cards = I.KPI_DEFS.map(k => ({ ...k, value: rows.length ? k.calc(rows) : null }));
     const el = d3.select('#kpi-grid');
     el.selectAll('.kpi-card')
       .data(cards)
@@ -12,10 +12,14 @@
       .attr('class', 'kpi-card')
       .html(d => {
         const meta = I.store.summary?.kpi?.find(item => item.kode === d.code);
-        const display = d.unit === '%'
-          ? I.fmtPct(d.value)
-          : `${I.fmt2.format(d.value)} <small style="font-size:10px;font-weight:600">poin</small>`;
-        const target = meta ? `${meta.target}${d.unit === '%' ? '%' : ' poin'}` : d.target;
+        const display = d.value === null
+          ? '—'
+          : d.unit === '%'
+            ? I.fmtPct(d.value)
+            : `${I.fmt2.format(d.value)} <small style="font-size:10px;font-weight:600">poin</small>`;
+        const target = Number.isFinite(meta?.target)
+          ? `${I.fmt2.format(meta.target)}${d.unit === '%' ? '%' : ' poin'}`
+          : d.target;
         return `<div class="kpi-top"><span class="kpi-label">${d.label}</span><span class="kpi-code">${d.code}</span></div><div class="kpi-value">${display}</div><div class="kpi-meta"><span>Target ${target}</span><span class="kpi-status">${d.direction === 'turun' ? '↓ lebih rendah' : '↑ lebih tinggi'}</span></div>`;
       });
   }
@@ -63,7 +67,13 @@
         .on('end', () => path.attr('stroke-dasharray', null));
     }
 
-    svg.selectAll('.trend-dot')
+    const activateMonth = (event, d) => {
+      I.state.month = I.state.month === d.month ? 'all' : d.month;
+      I.state.tablePage = 0;
+      I.setPage('diagnostic');
+      I.showToast(I.state.month === 'all' ? 'Pilihan bulan dihapus' : `Detail ${d.month}`);
+    };
+    const dots = svg.selectAll('.trend-dot')
       .data(data)
       .join('circle')
       .attr('class', 'chart-mark trend-dot')
@@ -76,15 +86,11 @@
       .on('mouseenter', (event, d) => I.showTooltip(event, `<strong>${d.month}</strong><br>Rata-rata Max ISPU: ${I.fmt2.format(d.value)}<br>${d.n} hari valid`))
       .on('mousemove', I.moveTooltip)
       .on('mouseleave', I.hideTooltip)
-      .on('click', (event, d) => {
-        I.state.month = I.state.month === d.month ? 'all' : d.month;
-        I.state.tablePage = 0;
-        I.setPage('diagnostic');
-        I.showToast(I.state.month === 'all' ? 'Pilihan bulan dihapus' : `Detail ${d.month}`);
-      })
+      .on('click', activateMonth)
       .transition()
       .duration(dur)
       .attr('r', d => (I.state.month === d.month ? 5 : 3.2));
+    I.bindKeyboardActivation(svg.selectAll('.trend-dot'), d => `Buka detail ${d.month}, rata-rata Max ISPU ${I.fmt2.format(d.value)} poin`, activateMonth);
   }
 
   function renderCategory(rows) {
@@ -109,6 +115,12 @@
     const arc = d3.arc().innerRadius(r * 0.64).outerRadius(r);
 
     const dur = I.animDuration(450);
+    const activateCategory = (event, d) => {
+      I.state.category = I.state.category === d.data.name ? 'all' : d.data.name;
+      I.state.month = 'all';
+      I.render();
+      I.showToast(I.state.category === 'all' ? 'Filter kategori dihapus' : `Kategori ${I.state.category} dipilih`);
+    };
     svg.append('g')
       .attr('transform', `translate(${cx},${cy})`)
       .selectAll('path')
@@ -122,18 +134,14 @@
       .on('mouseenter', (event, d) => I.showTooltip(event, `<strong>${d.data.name}</strong><br>${I.fmt0.format(d.data.value)} hari · ${I.fmtPct(I.pct(d.data.value, rows.length))}`))
       .on('mousemove', I.moveTooltip)
       .on('mouseleave', I.hideTooltip)
-      .on('click', (event, d) => {
-        I.state.category = I.state.category === d.data.name ? 'all' : d.data.name;
-        I.state.month = 'all';
-        I.render();
-        I.showToast(I.state.category === 'all' ? 'Filter kategori dihapus' : `Kategori ${I.state.category} dipilih`);
-      })
+      .on('click', activateCategory)
       .transition()
       .duration(dur)
       .attrTween('d', d => {
         const i = d3.interpolate({ startAngle: d.startAngle, endAngle: d.startAngle }, d);
         return t => arc(i(t));
       });
+    I.bindKeyboardActivation(svg.selectAll('path.chart-mark'), d => `Filter kategori ${d.data.name}, ${I.fmt0.format(d.data.value)} hari`, activateCategory);
 
     svg.append('text').attr('x', cx).attr('y', cy - 3).attr('text-anchor', 'middle').attr('font-size', 20).attr('font-weight', 800).attr('fill', strongColor).text(I.fmt0.format(rows.length));
     svg.append('text').attr('x', cx).attr('y', cy + 15).attr('text-anchor', 'middle').attr('font-size', 11).attr('fill', mutedColor).text('hari valid');

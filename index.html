@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light dark">
-  <script>try{document.querySelector('meta[name="color-scheme"]').content=localStorage.getItem('color-scheme')||'light dark';}catch{}</script>
+  <meta name="color-scheme" content="light">
+  <script>try{const scheme=localStorage.getItem('color-scheme');if(scheme==='light'||scheme==='dark')document.querySelector('meta[name="color-scheme"]').content=scheme;}catch{}</script>
   <meta name="description" content="Dashboard Business Intelligence untuk memantau kualitas udara DKI Jakarta berdasarkan data ISPU historis.">
   <title>ISPU Jakarta | Dashboard Kualitas Udara</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -28,7 +28,7 @@
       </a>
       <div class="side-label">WORKSPACE</div>
       <nav class="main-nav">
-        <button class="nav-link active" data-page="overview" aria-label="Ringkasan" title="Ringkasan"><span class="nav-icon">▦</span><span>Ringkasan</span></button>
+        <button class="nav-link active" data-page="overview" aria-current="page" aria-label="Ringkasan" title="Ringkasan"><span class="nav-icon">▦</span><span>Ringkasan</span></button>
         <button class="nav-link" data-page="analysis" aria-label="Analisis" title="Analisis"><span class="nav-icon">⌁</span><span>Analisis</span></button>
         <button class="nav-link" data-page="diagnostic" aria-label="Detail dan kualitas data" title="Detail dan kualitas data"><span class="nav-icon">☷</span><span>Detail & kualitas data</span></button>
       </nav>
@@ -48,7 +48,7 @@
             <span class="icon-dark" aria-hidden="true">☾ <span class="theme-toggle-label">Mode gelap</span></span>
             <span class="icon-light" aria-hidden="true">☀ <span class="theme-toggle-label">Mode terang</span></span>
           </button>
-          <button id="reset-all" class="reset-button" type="button">↺ <span>Reset filter</span></button>
+          <button id="reset-all" class="reset-button" type="button">↺ <span>Reset Filter</span></button>
         </div>
       </header>
 
@@ -96,7 +96,7 @@
           <article class="card chart-card"><div class="card-heading"><div><h3>Kelengkapan parameter polutan</h3><p>Persentase nilai yang tersedia pada baris terfilter</p></div></div><div class="chart-wrap" id="completeness-chart"></div></article>
           <article class="card chart-card"><div class="card-heading"><div><h3>Catatan kualitas data</h3><p>Anomali yang perlu dibaca saat menafsirkan hasil</p></div></div><div class="quality-notes" id="quality-notes"></div></article>
         </div>
-        <article class="card table-card"><div class="card-heading table-heading"><div><h3>Rincian pemantauan harian</h3><p id="table-caption">Menampilkan catatan terbaru yang lolos filter.</p></div><div class="table-tools"><input id="table-search" type="search" placeholder="Cari tanggal / stasiun…" aria-label="Cari catatan harian"><button class="small-button" id="clear-month" type="button" hidden>Hapus pilihan bulan</button></div></div><div class="table-scroll"><table><thead><tr><th>Tanggal</th><th>Stasiun</th><th>Jenis hari</th><th>Musim</th><th>Max ISPU</th><th>Polutan kritis</th><th>Kategori sumber</th><th>Kelengkapan</th><th>Status KPI</th></tr></thead><tbody id="daily-table"></tbody></table></div><div class="table-pagination"><span id="table-count">0 catatan</span><div><button id="table-prev" class="page-button" type="button" disabled>‹</button><span id="table-page">1 / 1</span><button id="table-next" class="page-button" type="button" disabled>›</button></div></div></article>
+        <article class="card table-card"><div class="card-heading table-heading"><div><h3 id="daily-table-heading">Rincian pemantauan harian</h3><p id="table-caption">Menampilkan catatan terbaru yang lolos filter.</p></div><div class="table-tools"><input id="table-search" type="search" placeholder="Cari tanggal / stasiun…" aria-label="Cari catatan harian"><button class="small-button" id="clear-month" type="button" hidden>Hapus pilihan bulan</button></div></div><div class="table-scroll"><table aria-labelledby="daily-table-heading"><thead><tr><th scope="col">Tanggal</th><th scope="col">Stasiun</th><th scope="col">Jenis hari</th><th scope="col">Musim</th><th scope="col">Max ISPU</th><th scope="col">Polutan kritis</th><th scope="col">Kategori sumber</th><th scope="col">Kelengkapan</th><th scope="col">Status KPI</th></tr></thead><tbody id="daily-table"></tbody></table></div><div class="table-pagination"><span id="table-count">0 catatan</span><div><button id="table-prev" class="page-button" type="button" aria-label="Halaman sebelumnya" disabled>‹</button><span id="table-page">1 / 1</span><button id="table-next" class="page-button" type="button" aria-label="Halaman berikutnya" disabled>›</button></div></div></article>
       </section>
 
       <footer class="app-footer"><span>Dashboard BI · Kelompok 5</span><span>Sumber: Kaggle / Satu Data Jakarta · Dinas Lingkungan Hidup DKI Jakarta</span></footer>

@@ -4,13 +4,16 @@
 
 | Pemeriksaan | Hasil | Catatan |
 |---|---|---|
-| Sintaks JavaScript | Lulus | Seluruh modul (`js/theme.js`, `js/core.js`, `js/filter.js`, `js/overview.js`, `js/analysis.js`, `js/diagnostic.js`, `js/app.js`) bebas error sintaks dan error runtime. |
+| Sintaks JavaScript | Lulus | Seluruh modul (`js/theme.js`, `js/core.js`, `js/filter.js`, `js/overview.js`, `js/analysis.js`, `js/diagnostic.js`, `js/app.js`) lolos `node --check`. |
 | Struktur halaman | Lulus | Tiga halaman: Ringkasan, Analisis, Detail & kualitas data, dengan CSS modular per fitur (`css/*.css`). |
 | Referensi file data | Sesuai | Dashboard membaca `ispu_harian.csv`, `agg_bulanan.csv`, `kpi_ringkasan.json`, `data_quality.json`, dan `sankey_stasiun_polutan_kategori.json` dari `data/dashboard/`. |
 | Basis perhitungan KPI | Lulus | Hanya baris `is_valid_kpi = 1` yang masuk perhitungan KPI. |
 | Rekonsiliasi enam KPI | Lulus | Hasil hitung dari CSV sama dengan baseline ringkasan KPI kelompok hingga 2 desimal. |
-| Interaksi yang diprogram | Lulus | Filter global, tooltip, cross-filter, drill-down bulan ke detail, pencarian tabel, pagination, reset, dan toggle Dark/Light Mode. |
-| Uji browser penuh | Lulus | Diverifikasi melalui browser pada seluruh 3 tab dalam mode Terang dan Gelap (24/24 request HTTP 200, 0 error konsol). |
+| Interaksi browser | Lulus | Diuji dengan Playwright pada tiga halaman: filter, reset, pilihan silang, drill-down, pencarian, pagination, tombol keyboard, dan kondisi tanpa data. |
+| Pemuatan data | Lulus | Kelima file CSV/JSON berhasil dimuat (HTTP 200); tidak ada request data yang gagal. |
+| Error runtime setelah perbaikan | Lulus | Tidak ada error konsol atau page error pada rangkaian uji ulang. Uji awal menemukan error saat reset setelah pencarian tanpa hasil; sudah diperbaiki. |
+| Responsivitas | Lulus | Diuji pada 1366×768, 1920×1080, 768×1024, 390×844, dan 430×932; tidak ada horizontal overflow pada halaman. Tabel menggunakan scroll internal. |
+| Pengujian pengguna / lintas browser | Belum dilakukan | Belum diuji bersama 3–5 responden atau di Firefox/Edge; pengujian browser dilakukan pada Chromium terintegrasi. |
 | GitHub Pages | Belum dipublikasikan | Memerlukan branch fitur, review/merge, dan pengaturan Pages oleh anggota dengan akses admin. |
 
 ## Rekonsiliasi KPI dari `data/dashboard/ispu_harian.csv`
@@ -41,3 +44,9 @@ Rumus mengikuti definisi pada proyek: KPI1 menggunakan kategori `TIDAK SEHAT` da
 9. Uji pada lebar desktop dan mobile.
 
 **Catatan interpretasi data:** satu baris fakta harian merepresentasikan stasiun yang mencatat skor ISPU puncak regional pada tanggal tersebut. Grafik stasiun tidak boleh disebut sebagai perbandingan semua pembacaan stasiun secara penuh.
+
+## Bukti uji browser
+
+Lembar `lembar_uji_akurasi_dashboard.csv` diisi dari pengujian langsung pada dashboard lokal yang disajikan Herd. Seluruh 10 skenario filter cocok dengan jumlah hari dan enam KPI acuan. Nilai baseline yang terverifikasi: KPI1 34,98%; KPI2 2,37%; KPI3 91,75; KPI4 89,74; KPI5 89,66%; KPI6 56,52%.
+
+Uji tambahan mencakup kombinasi filter tanpa data (`2025` + `Musim Kemarau`), navigasi tiga halaman, cross-filter kategori dan node Sankey dengan keyboard, drill-down dan penghapusan pilihan bulan, pencarian yang cocok/tidak cocok, pagination, Reset Filter dari keadaan kosong, serta satu tombol Reset Filter global. Seluruh uji interaksi pascaperbaikan selesai tanpa error runtime. Pengujian pengguna dan lintas browser tetap perlu dilakukan terpisah.

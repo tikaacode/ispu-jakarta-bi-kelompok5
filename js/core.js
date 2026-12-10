@@ -39,7 +39,7 @@
   const pct = (n, d) => (d ? (n / d) * 100 : 0);
   const avg = (rows, key) => {
     const values = rows.map(d => d[key]).filter(Number.isFinite);
-    return values.length ? d3.mean(values) : 0;
+    return values.length ? d3.mean(values) : null;
   };
   const normPol = v => String(v ?? '').toUpperCase().replaceAll('.', '');
   const categoryColor = key => COLORS.categories[key] || '#9aa8b6';
@@ -119,12 +119,29 @@
     tooltip.style('display', 'none');
   }
 
+  function bindKeyboardActivation(selection, label, activate) {
+    return selection
+      .attr('tabindex', 0)
+      .attr('role', 'button')
+      .attr('aria-label', label)
+      .on('keydown', function (event, d) {
+        if (event.key !== 'Enter' && event.key !== ' ') return;
+        event.preventDefault();
+        activate(event, d);
+      });
+  }
+
   function svgRoot(selector, minHeight = 220) {
     const el = document.querySelector(selector);
     el.innerHTML = '';
     const w = Math.max(260, el.clientWidth || 500);
     const h = Math.max(minHeight, Math.min(330, w * 0.56));
-    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${w} ${h}`).attr('role', 'img');
+    const title = el.closest('.card')?.querySelector('.card-heading h3')?.textContent.trim() || 'Visualisasi data';
+    const svg = d3.select(el).append('svg')
+      .attr('viewBox', `0 0 ${w} ${h}`)
+      .attr('role', 'img')
+      .attr('aria-label', title);
+    svg.append('title').text(title);
     return { svg, w, h };
   }
 
@@ -133,7 +150,8 @@
   }
 
   function drawBars(selector, data, { key = 'label', value = 'value', format = v => fmt2.format(v), onClick = null, color = COLORS.blue, unit = '', minHeight = 220 } = {}) {
-    if (!data.length) {
+    const chartData = data.filter(d => Number.isFinite(d[value]));
+    if (!chartData.length) {
       empty(selector);
       return;
     }
@@ -141,16 +159,16 @@
     const labelColor = cssVar('--chart-label', '#637d96');
     const { svg, w, h } = svgRoot(selector, minHeight);
     const m = { top: 10, right: 56, bottom: 32, left: Math.min(126, Math.max(96, w * 0.34)) };
-    const x = d3.scaleLinear().domain([0, (d3.max(data, d => d[value]) || 0) * 1.16 || 1]).nice().range([m.left, w - m.right]);
-    const y = d3.scaleBand().domain(data.map(d => d[key])).range([m.top, h - m.bottom]).padding(0.25);
+    const x = d3.scaleLinear().domain([0, (d3.max(chartData, d => d[value]) || 0) * 1.16 || 1]).nice().range([m.left, w - m.right]);
+    const y = d3.scaleBand().domain(chartData.map(d => d[key])).range([m.top, h - m.bottom]).padding(0.25);
 
     const dur = animDuration(380);
     svg.append('g').attr('class', 'grid-line').attr('transform', `translate(0,${h - m.bottom})`).call(d3.axisBottom(x).ticks(4).tickSize(-(h - m.top - m.bottom)).tickFormat(''));
     svg.append('g').attr('class', 'axis').attr('transform', `translate(${m.left},0)`).call(d3.axisLeft(y).tickSize(0));
-    svg.selectAll('.bar-rect')
-      .data(data)
+    const bars = svg.selectAll('.bar-rect')
+      .data(chartData)
       .join('rect')
-      .attr('class', 'bar-rect chart-mark')
+      .attr('class', onClick ? 'bar-rect chart-mark' : 'bar-rect')
       .attr('x', m.left)
       .attr('y', d => y(d[key]))
       .attr('height', y.bandwidth())
@@ -161,13 +179,16 @@
       .on('mousemove', moveTooltip)
       .on('mouseleave', hideTooltip)
       .on('click', (event, d) => onClick && onClick(d))
-      .transition()
+    if (onClick) {
+      bindKeyboardActivation(bars, d => `${d[key]}: ${fmt(d[value])}${unit}`, (event, d) => onClick(d));
+    }
+    bars.transition()
       .duration(dur)
       .ease(d3.easeCubicOut)
       .attr('width', d => Math.max(1, x(d[value]) - m.left));
 
     svg.selectAll('.bar-value')
-      .data(data)
+      .data(chartData)
       .join('text')
       .attr('x', d => Math.min(w - m.right + 2, x(d[value]) + 6))
       .attr('y', d => y(d[key]) + y.bandwidth() / 2 + 4)
@@ -253,6 +274,7 @@
     showTooltip,
     moveTooltip,
     hideTooltip,
+    bindKeyboardActivation,
     svgRoot,
     empty,
     drawBars,
