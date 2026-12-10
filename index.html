@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
   <script>try{const scheme=localStorage.getItem('color-scheme');if(scheme==='light'||scheme==='dark')document.querySelector('meta[name="color-scheme"]').content=scheme;}catch{}</script>
-  <meta name="description" content="Dashboard Business Intelligence untuk memantau kualitas udara DKI Jakarta berdasarkan data ISPU historis.">
+  <meta name="description" content="Dashboard untuk melihat kondisi dan perubahan kualitas udara DKI Jakarta berdasarkan data ISPU historis.">
   <title>ISPU Jakarta | Dashboard Kualitas Udara</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -24,9 +24,9 @@
     <aside class="sidebar" aria-label="Navigasi utama">
       <a class="brand" href="#overview" aria-label="ISPU Jakarta beranda">
         <span class="brand-mark"><span></span><span></span><span></span></span>
-        <span class="brand-copy"><strong>udara<span>kita</span></strong><small>INSIGHT KUALITAS UDARA</small></span>
+        <span class="brand-copy"><strong>udara<span>kita</span></strong><small>PANTAU KUALITAS UDARA</small></span>
       </a>
-      <div class="side-label">WORKSPACE</div>
+      <div class="side-label">MENU</div>
       <nav class="main-nav">
         <button class="nav-link active" data-page="overview" aria-current="page" aria-label="Ringkasan" title="Ringkasan"><span class="nav-icon">▦</span><span>Ringkasan</span></button>
         <button class="nav-link" data-page="analysis" aria-label="Analisis" title="Analisis"><span class="nav-icon">⌁</span><span>Analisis</span></button>
@@ -34,14 +34,14 @@
       </nav>
       <div class="sidebar-bottom">
         <div class="source-note"><span class="source-dot"></span><div><strong>Data historis</strong><small>1 Jan 2021 – 28 Feb 2025</small></div></div>
-        <a class="repo-link" href="https://github.com/tikaacode/ispu-jakarta-bi-kelompok5" target="_blank" rel="noreferrer">Repository kelompok <span>↗</span></a>
+        <a class="repo-link" href="https://github.com/tikaacode/ispu-jakarta-bi-kelompok5" target="_blank" rel="noreferrer">Repository Kelompok 5 <span>↗</span></a>
       </div>
     </aside>
 
     <main class="main-content">
       <header class="topbar">
         <div class="mobile-brand"><span class="brand-mark"><span></span><span></span><span></span></span><strong>udarakita</strong></div>
-        <div class="breadcrumbs"><span>Business Intelligence</span><i>/</i><strong id="crumb-current">Ringkasan</strong></div>
+        <div class="breadcrumbs"><span>Kualitas udara</span><i>/</i><strong id="crumb-current">Ringkasan</strong></div>
         <div class="top-actions">
           <span class="live-indicator"><span></span> Data historis</span>
           <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Beralih ke mode gelap" aria-pressed="false">
@@ -53,12 +53,12 @@
       </header>
 
       <section class="page-head">
-        <div><p class="eyebrow">PEMANTAUAN KUALITAS UDARA · DKI JAKARTA</p><h1 id="page-title">Gambaran kualitas udara Jakarta</h1><p class="page-subtitle" id="page-subtitle">Ringkasan kondisi ISPU, tren bulanan, dan indikator utama dari data historis.</p></div>
+        <div><p class="eyebrow">PEMANTAUAN KUALITAS UDARA · DKI JAKARTA</p><h1 id="page-title">Gambaran kualitas udara Jakarta</h1><p class="page-subtitle" id="page-subtitle">ISPU (Indeks Standar Pencemar Udara) menggambarkan kondisi udara. Lihat ringkasan, perubahan bulanan, dan enam ukuran utama.</p></div>
         <div class="period-chip"><span class="period-icon">◷</span><span id="period-label">Januari 2021 – Februari 2025</span></div>
       </section>
 
-      <section class="filter-panel" aria-label="Filter dashboard">
-        <div class="filter-heading"><div><strong>Filter data</strong><small>Perubahan filter diterapkan ke seluruh visual</small></div><span class="filter-count" id="filter-count">Semua data</span></div>
+      <section class="filter-panel" aria-label="Pilihan data dashboard">
+        <div class="filter-heading"><div><strong>Pilih data</strong><small>Semua pilihan akan memperbarui grafik dan tabel.</small></div><span class="filter-count" id="filter-count">Semua data</span></div>
         <div class="filter-controls">
           <label class="filter-field"><span>Tahun</span><select id="filter-year"><option value="all">Semua tahun</option></select></label>
           <label class="filter-field"><span>Stasiun</span><select id="filter-station"><option value="all">Semua stasiun</option></select></label>
@@ -69,37 +69,37 @@
       </section>
 
       <section class="page-view active" id="page-overview" data-view="overview">
-        <div class="section-row"><div><h2>Indikator utama</h2><p>Enam KPI dari kamus KPI kelompok. Perhitungan mengikuti baris valid.</p></div><span class="valid-basis">● <span id="valid-basis">1.518 hari valid KPI</span></span></div>
+        <div class="section-row"><div><h2>Ringkasan angka utama</h2><p>Enam ukuran untuk melihat kondisi udara. Perhitungan hanya memakai catatan yang memenuhi syarat.</p></div><span class="valid-basis">● <span id="valid-basis">1.518 catatan digunakan</span></span></div>
         <div class="kpi-grid" id="kpi-grid"></div>
         <div class="content-grid overview-grid">
-          <article class="card chart-card chart-wide"><div class="card-heading"><div><h3>Perubahan ISPU dari bulan ke bulan</h3><p>Rata-rata skor maksimum harian · klik titik untuk melihat satu bulan</p></div><span class="chart-tag">Tren bulanan</span></div><div class="chart-wrap" id="monthly-trend"></div><div class="chart-foot"><span class="legend-line"></span> Rata-rata Max ISPU <span class="legend-target"></span> Target KPI 3</div></article>
-          <article class="card chart-card"><div class="card-heading"><div><h3>Komposisi kategori udara</h3><p>Jumlah hari valid pada filter aktif</p></div></div><div class="chart-wrap donut-wrap" id="category-donut"></div><div class="category-legend" id="category-legend"></div></article>
+          <article class="card chart-card chart-wide"><div class="card-heading"><div><h3>Perubahan kualitas udara tiap bulan</h3><p>Rata-rata ISPU tertinggi setiap hari · pilih titik untuk melihat rincian bulan</p></div><span class="chart-tag">Tren bulanan</span></div><div class="chart-wrap" id="monthly-trend"></div><div class="chart-foot"><span class="legend-line"></span> Rata-rata ISPU tertinggi harian <span class="legend-target"></span> Target rata-rata ISPU: 82 poin</div></article>
+          <article class="card chart-card"><div class="card-heading"><div><h3>Sebaran kategori kualitas udara</h3><p>Jumlah hari pada pilihan data saat ini</p></div></div><div class="chart-wrap donut-wrap" id="category-donut"></div><div class="category-legend" id="category-legend"></div></article>
         </div>
-        <div class="insight-strip" id="overview-insight"><span class="insight-icon">✦</span><div><strong>Ringkasan data</strong><p>Grafik dan KPI akan mengikuti filter yang dipilih.</p></div></div>
+        <div class="insight-strip" id="overview-insight"><span class="insight-icon">✦</span><div><strong>Ringkasan data</strong><p>Grafik dan ukuran utama akan mengikuti pilihan data di atas.</p></div></div>
       </section>
 
       <section class="page-view" id="page-analysis" data-view="analysis">
-        <div class="section-row"><div><h2>Bandingkan pola kualitas udara</h2><p>Gunakan grafik untuk melihat perbedaan antarwaktu, stasiun, dan polutan.</p></div><span class="chart-tag">Analytical view</span></div>
+        <div class="section-row"><div><h2>Bandingkan kondisi udara</h2><p>Lihat perbedaan nilai menurut waktu, stasiun pemantauan, dan jenis polutan (zat pencemar).</p></div><span class="chart-tag">Perbandingan</span></div>
         <div class="content-grid two-col">
-          <article class="card chart-card"><div class="card-heading"><div><h3>Hari kerja dan akhir pekan</h3><p>Rata-rata Max ISPU pada dua jenis hari</p></div></div><div class="chart-wrap" id="weekday-chart"></div></article>
-          <article class="card chart-card"><div class="card-heading"><div><h3>Perbandingan musim</h3><p>Rata-rata Max ISPU pada periode kalender</p></div></div><div class="chart-wrap" id="season-chart"></div></article>
-          <article class="card chart-card"><div class="card-heading"><div><h3>Stasiun pada hari puncak regional</h3><p>Rata-rata Max ISPU pada hari saat stasiun tercatat sebagai puncak · klik batang untuk memfilter</p></div></div><div class="chart-wrap" id="station-chart"></div></article>
-          <article class="card chart-card"><div class="card-heading"><div><h3>Polutan kritis yang paling sering muncul</h3><p>Frekuensi sebagai komponen kritis pada hari valid</p></div></div><div class="chart-wrap" id="pollutant-chart"></div></article>
+          <article class="card chart-card"><div class="card-heading"><div><h3>Hari kerja dan akhir pekan</h3><p>Rata-rata ISPU tertinggi setiap hari</p></div></div><div class="chart-wrap" id="weekday-chart"></div></article>
+          <article class="card chart-card"><div class="card-heading"><div><h3>Perbandingan musim</h3><p>Rata-rata ISPU tertinggi saat musim hujan dan kemarau</p></div></div><div class="chart-wrap" id="season-chart"></div></article>
+          <article class="card chart-card"><div class="card-heading"><div><h3>Nilai tertinggi menurut stasiun</h3><p>Rata-rata ISPU pada hari stasiun tersebut mencatat angka tertinggi di Jakarta · pilih batang untuk menyaring data</p></div></div><div class="chart-wrap" id="station-chart"></div></article>
+          <article class="card chart-card"><div class="card-heading"><div><h3>Polutan dengan nilai ISPU tertinggi</h3><p>Jumlah hari setiap polutan mencatat nilai ISPU tertinggi</p></div></div><div class="chart-wrap" id="pollutant-chart"></div></article>
         </div>
-        <article class="card chart-card sankey-card"><div class="card-heading"><div><h3>Alur stasiun, polutan kritis, dan kategori</h3><p>Ketebalan alur menunjukkan jumlah hari dalam kombinasi tersebut</p></div><span class="chart-tag">Relasi kategori</span></div><div class="chart-wrap sankey-wrap" id="sankey-chart"></div><div class="chart-foot">Klik nama stasiun atau polutan pada visual untuk menyaring data.</div></article>
+        <article class="card chart-card sankey-card"><div class="card-heading"><div><h3>Hubungan stasiun, polutan, dan kategori udara</h3><p>Alur menghubungkan ketiganya. Garis yang lebih tebal menunjukkan lebih banyak hari.</p></div><span class="chart-tag">Hubungan data</span></div><div class="chart-wrap sankey-wrap" id="sankey-chart"></div><div class="chart-foot">Pilih nama pada grafik untuk menyaring data.</div></article>
       </section>
 
       <section class="page-view" id="page-diagnostic" data-view="diagnostic">
-        <div class="section-row"><div><h2>Detail dan kualitas data</h2><p>Periksa catatan harian dan kelengkapan enam parameter utama.</p></div><span class="chart-tag">Detail / diagnostic</span></div>
+        <div class="section-row"><div><h2>Detail dan pemeriksaan data</h2><p>Lihat catatan harian dan ketersediaan data untuk enam jenis polutan (zat pencemar).</p></div><span class="chart-tag">Pemeriksaan data</span></div>
         <div class="diagnostic-kpis" id="quality-summary"></div>
         <div class="content-grid two-col">
-          <article class="card chart-card"><div class="card-heading"><div><h3>Kelengkapan parameter polutan</h3><p>Persentase nilai yang tersedia pada baris terfilter</p></div></div><div class="chart-wrap" id="completeness-chart"></div></article>
-          <article class="card chart-card"><div class="card-heading"><div><h3>Catatan kualitas data</h3><p>Anomali yang perlu dibaca saat menafsirkan hasil</p></div></div><div class="quality-notes" id="quality-notes"></div></article>
+          <article class="card chart-card"><div class="card-heading"><div><h3>Ketersediaan data polutan</h3><p>Persentase catatan yang memiliki nilai untuk tiap polutan</p></div></div><div class="chart-wrap" id="completeness-chart"></div></article>
+          <article class="card chart-card"><div class="card-heading"><div><h3>Catatan tentang data</h3><p>Hal penting untuk membantu memahami hasil</p></div></div><div class="quality-notes" id="quality-notes"></div></article>
         </div>
-        <article class="card table-card"><div class="card-heading table-heading"><div><h3 id="daily-table-heading">Rincian pemantauan harian</h3><p id="table-caption">Menampilkan catatan terbaru yang lolos filter.</p></div><div class="table-tools"><input id="table-search" type="search" placeholder="Cari tanggal / stasiun…" aria-label="Cari catatan harian"><button class="small-button" id="clear-month" type="button" hidden>Hapus pilihan bulan</button></div></div><div class="table-scroll"><table aria-labelledby="daily-table-heading"><thead><tr><th scope="col">Tanggal</th><th scope="col">Stasiun</th><th scope="col">Jenis hari</th><th scope="col">Musim</th><th scope="col">Max ISPU</th><th scope="col">Polutan kritis</th><th scope="col">Kategori sumber</th><th scope="col">Kelengkapan</th><th scope="col">Status KPI</th></tr></thead><tbody id="daily-table"></tbody></table></div><div class="table-pagination"><span id="table-count">0 catatan</span><div><button id="table-prev" class="page-button" type="button" aria-label="Halaman sebelumnya" disabled>‹</button><span id="table-page">1 / 1</span><button id="table-next" class="page-button" type="button" aria-label="Halaman berikutnya" disabled>›</button></div></div></article>
+        <article class="card table-card"><div class="card-heading table-heading"><div><h3 id="daily-table-heading">Catatan pemantauan harian</h3><p id="table-caption">Catatan terbaru sesuai pilihan data.</p></div><div class="table-tools"><input id="table-search" type="search" placeholder="Cari tanggal, stasiun, polutan, atau kategori…" aria-label="Cari catatan harian"><button class="small-button" id="clear-month" type="button" hidden>Kembali ke semua bulan</button></div></div><div class="table-scroll"><table aria-labelledby="daily-table-heading"><thead><tr><th scope="col">Tanggal</th><th scope="col">Stasiun</th><th scope="col">Jenis hari</th><th scope="col">Musim</th><th scope="col">Nilai ISPU</th><th scope="col">Polutan utama</th><th scope="col">Kategori di data sumber</th><th scope="col">Polutan tersedia</th><th scope="col">Ikut dihitung?</th></tr></thead><tbody id="daily-table"></tbody></table></div><div class="table-pagination"><span id="table-count">0 catatan</span><div><button id="table-prev" class="page-button" type="button" aria-label="Halaman sebelumnya" disabled>‹</button><span id="table-page">1 / 1</span><button id="table-next" class="page-button" type="button" aria-label="Halaman berikutnya" disabled>›</button></div></div></article>
       </section>
 
-      <footer class="app-footer"><span>Dashboard BI · Kelompok 5</span><span>Sumber: Kaggle / Satu Data Jakarta · Dinas Lingkungan Hidup DKI Jakarta</span></footer>
+      <footer class="app-footer"><span>Dashboard kualitas udara · Kelompok 5</span><span>Sumber: Kaggle / Satu Data Jakarta · Dinas Lingkungan Hidup DKI Jakarta</span></footer>
     </main>
   </div>
   <div class="tooltip" id="tooltip" role="status" aria-live="polite"></div>

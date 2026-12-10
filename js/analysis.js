@@ -32,19 +32,19 @@
   }
 
   function renderStations(rows) {
-    const data = d3.rollups(rows, v => ({ value: d3.mean(v, d => d.max), n: v.length }), d => d.kode_stasiun)
-      .map(([station, v]) => ({ label: station, value: v.value, n: v.n }))
+    const data = d3.rollups(rows, v => ({ label: v[0].nama_stasiun || v[0].kode_stasiun, value: d3.mean(v, d => d.max), n: v.length }), d => d.kode_stasiun)
+      .map(([station, v]) => ({ label: v.label, station, value: v.value, n: v.n }))
       .sort((a, b) => b.value - a.value);
 
     I.drawBars('#station-chart', data, {
       format: v => I.fmt2.format(v),
       unit: ' poin',
       onClick: d => {
-        I.state.station = d.label;
-        document.getElementById('filter-station').value = d.label;
+        I.state.station = d.station;
+        document.getElementById('filter-station').value = d.station;
         I.state.month = 'all';
         I.render();
-        I.showToast(`Filter stasiun ${d.label} diterapkan`);
+        I.showToast(`Data disaring menurut stasiun ${d.label}`);
       }
     });
   }
@@ -62,7 +62,7 @@
         I.state.pollutant = I.state.pollutant === d.code ? 'all' : d.code;
         I.state.month = 'all';
         I.render();
-        I.showToast(I.state.pollutant === 'all' ? 'Filter polutan dihapus' : `Polutan ${d.label} dipilih`);
+        I.showToast(I.state.pollutant === 'all' ? 'Pilihan polutan dihapus' : `Data disaring menurut polutan ${d.label}`);
       }
     });
   }
@@ -161,6 +161,8 @@
       if (!s || !t) return;
       const sourceKey = `${l.layer}:${l.source}`;
       const targetKey = `${l.layer + 1}:${l.target}`;
+      const sourceLabel = I.POLLUTANT_LABELS[l.source] || l.source;
+      const targetLabel = I.POLLUTANT_LABELS[l.target] || l.target;
       const sy = s.y + (offsetOut[sourceKey] || 0) + Math.max(2, (l.value * scale) / 2);
       const ty = t.y + (offsetIn[targetKey] || 0) + Math.max(2, (l.value * scale) / 2);
       offsetOut[sourceKey] = (offsetOut[sourceKey] || 0) + Math.max(0.7, l.value * scale);
@@ -176,7 +178,7 @@
         .attr('stroke-opacity', 0)
         .attr('stroke-width', Math.max(0.7, l.value * scale))
         .attr('stroke-linecap', 'butt')
-        .on('mouseenter', event => I.showTooltip(event, `<strong>${I.escapeHtml(l.source)} → ${I.escapeHtml(l.target)}</strong><br>${I.fmt0.format(l.value)} hari`))
+        .on('mouseenter', event => I.showTooltip(event, `<strong>${I.escapeHtml(sourceLabel)} → ${I.escapeHtml(targetLabel)}</strong><br>${I.fmt0.format(l.value)} hari`))
         .on('mousemove', I.moveTooltip)
         .on('mouseleave', I.hideTooltip)
         .transition()
@@ -187,6 +189,7 @@
     Object.values(pos).forEach(n => {
       const isStation = n.layer === 0;
       const isPol = n.layer === 1;
+      const displayName = I.POLLUTANT_LABELS[n.name] || n.name;
       const activateNode = () => {
         if (isStation) {
           I.state.station = n.name;
@@ -198,7 +201,7 @@
         }
         I.state.month = 'all';
         I.render();
-        I.showToast(`Pilihan ${n.name} diterapkan`);
+        I.showToast(`Data disaring menurut ${displayName}`);
       };
       const node = g.append('rect')
         .attr('x', n.x)
@@ -209,13 +212,13 @@
         .attr('fill', n.layer === 2 ? I.categoryColor(n.name) : isPol ? '#77a9ce' : '#3d83ba')
         .attr('class', 'chart-mark')
         .on('click', activateNode);
-      I.bindKeyboardActivation(node, `Terapkan filter ${n.name}`, activateNode);
+      I.bindKeyboardActivation(node, `Pilih ${displayName} untuk menyaring data`, activateNode);
 
       const labelX = n.layer === 0 ? n.x - 8 : n.layer === 2 ? n.x - 8 : n.x + nodeW + 8;
       const labelAnchor = n.layer === 0 || n.layer === 2 ? 'end' : 'start';
       const categoryLines = n.layer === 2 && w < 360
         ? ({ 'SANGAT TIDAK SEHAT': ['SANGAT', 'TIDAK', 'SEHAT'], 'TIDAK SEHAT': ['TIDAK', 'SEHAT'] }[n.name] || [n.name])
-        : [n.name];
+        : [displayName];
       const label = g.append('text')
         .attr('class', 'sankey-node-label')
         .attr('data-layer', n.layer)
@@ -233,7 +236,7 @@
           .attr('dy', (d, i) => (i === 0 ? 0 : 10))
           .text(d => d);
       } else {
-        label.text(n.name);
+        label.text(displayName);
       }
       nodeLabels[n.layer].push(label.node());
     });
@@ -258,7 +261,7 @@
       }
     });
 
-    const layerLabels = w < 360 ? ['Stasiun', 'Polutan', 'Kategori'] : ['Stasiun', 'Polutan kritis', 'Kategori'];
+    const layerLabels = w < 360 ? ['Stasiun', 'Polutan', 'Kategori'] : ['Stasiun', 'Polutan utama', 'Kategori'];
     layerLabels.forEach((label, i) => {
       svg.append('text')
         .attr('x', layerX[i])

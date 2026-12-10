@@ -20,7 +20,7 @@
         const target = Number.isFinite(meta?.target)
           ? `${I.fmt2.format(meta.target)}${d.unit === '%' ? '%' : ' poin'}`
           : d.target;
-        return `<div class="kpi-top"><span class="kpi-label">${d.label}</span><span class="kpi-code">${d.code}</span></div><div class="kpi-value">${display}</div><div class="kpi-meta"><span>Target ${target}</span><span class="kpi-status">${d.direction === 'turun' ? '↓ lebih rendah' : '↑ lebih tinggi'}</span></div>`;
+        return `<div class="kpi-top"><span class="kpi-label">${d.label}</span></div><div class="kpi-value">${display}</div><div class="kpi-meta"><span>Target ${target}</span><span class="kpi-status">${d.direction === 'turun' ? '↓ Lebih rendah lebih baik' : '↑ Lebih tinggi lebih baik'}</span></div>`;
       });
   }
 
@@ -49,9 +49,10 @@
     const m = { top: 14, right: 20, bottom: 34, left: 43 };
     const x = d3.scalePoint().domain(data.map(d => d.month)).range([m.left, w - m.right]).padding(0.35);
     const y = d3.scaleLinear().domain([0, Math.max(110, d3.max(data, d => d.value) || 0) * 1.12]).nice().range([h - m.bottom, m.top]);
+    const yearTicks = data.filter((d, i) => i === 0 || d.month.slice(0, 4) !== data[i - 1].month.slice(0, 4));
 
     svg.append('g').attr('class', 'grid-line').attr('transform', `translate(${m.left},0)`).call(d3.axisLeft(y).ticks(4).tickSize(-(w - m.left - m.right)).tickFormat(''));
-    svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${h - m.bottom})`).call(d3.axisBottom(x).tickValues(data.filter((d, i) => i % Math.max(1, Math.ceil(data.length / 7)) === 0 || i === data.length - 1).map(d => d.month)).tickFormat(d => d.slice(2))).selectAll('text').attr('dy', '1.1em');
+    svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${h - m.bottom})`).call(d3.axisBottom(x).tickValues(yearTicks.map(d => d.month)).tickFormat(d => d.slice(0, 4))).selectAll('text').attr('dy', '1.1em');
     svg.append('g').attr('class', 'axis').attr('transform', `translate(${m.left},0)`).call(d3.axisLeft(y).ticks(4).tickSize(0));
 
     const target = 82;
@@ -71,7 +72,7 @@
       I.state.month = I.state.month === d.month ? 'all' : d.month;
       I.state.tablePage = 0;
       I.setPage('diagnostic');
-      I.showToast(I.state.month === 'all' ? 'Pilihan bulan dihapus' : `Detail ${d.month}`);
+      I.showToast(I.state.month === 'all' ? 'Pilihan bulan dihapus' : `Rincian ${I.monthLabel(d.month)}`);
     };
     const dots = svg.selectAll('.trend-dot')
       .data(data)
@@ -83,14 +84,14 @@
       .attr('fill', d => (I.state.month === d.month ? I.COLORS.blueDark : I.COLORS.blue))
       .attr('stroke', ringColor)
       .attr('stroke-width', 1.5)
-      .on('mouseenter', (event, d) => I.showTooltip(event, `<strong>${d.month}</strong><br>Rata-rata Max ISPU: ${I.fmt2.format(d.value)}<br>${d.n} hari valid`))
+      .on('mouseenter', (event, d) => I.showTooltip(event, `<strong>${I.monthLabel(d.month)}</strong><br>Rata-rata ISPU tertinggi harian: ${I.fmt2.format(d.value)} poin<br>${d.n} catatan`))
       .on('mousemove', I.moveTooltip)
       .on('mouseleave', I.hideTooltip)
       .on('click', activateMonth)
       .transition()
       .duration(dur)
       .attr('r', d => (I.state.month === d.month ? 5 : 3.2));
-    I.bindKeyboardActivation(svg.selectAll('.trend-dot'), d => `Buka detail ${d.month}, rata-rata Max ISPU ${I.fmt2.format(d.value)} poin`, activateMonth);
+    I.bindKeyboardActivation(svg.selectAll('.trend-dot'), d => `Buka rincian ${I.monthLabel(d.month)}, rata-rata ISPU tertinggi harian ${I.fmt2.format(d.value)} poin`, activateMonth);
   }
 
   function renderCategory(rows) {
@@ -119,7 +120,7 @@
       I.state.category = I.state.category === d.data.name ? 'all' : d.data.name;
       I.state.month = 'all';
       I.render();
-      I.showToast(I.state.category === 'all' ? 'Filter kategori dihapus' : `Kategori ${I.state.category} dipilih`);
+      I.showToast(I.state.category === 'all' ? 'Pilihan kategori dihapus' : `Kategori ${I.state.category} dipilih`);
     };
     svg.append('g')
       .attr('transform', `translate(${cx},${cy})`)
@@ -141,10 +142,10 @@
         const i = d3.interpolate({ startAngle: d.startAngle, endAngle: d.startAngle }, d);
         return t => arc(i(t));
       });
-    I.bindKeyboardActivation(svg.selectAll('path.chart-mark'), d => `Filter kategori ${d.data.name}, ${I.fmt0.format(d.data.value)} hari`, activateCategory);
+    I.bindKeyboardActivation(svg.selectAll('path.chart-mark'), d => `Pilih kategori ${d.data.name} untuk menyaring data, ${I.fmt0.format(d.data.value)} hari`, activateCategory);
 
     svg.append('text').attr('x', cx).attr('y', cy - 3).attr('text-anchor', 'middle').attr('font-size', 20).attr('font-weight', 800).attr('fill', strongColor).text(I.fmt0.format(rows.length));
-    svg.append('text').attr('x', cx).attr('y', cy + 15).attr('text-anchor', 'middle').attr('font-size', 11).attr('fill', mutedColor).text('hari valid');
+    svg.append('text').attr('x', cx).attr('y', cy + 15).attr('text-anchor', 'middle').attr('font-size', 11).attr('fill', mutedColor).text('hari');
 
     d3.select('#category-legend')
       .selectAll('.legend-item')
@@ -156,14 +157,14 @@
 
   function renderOverviewInsight(rows) {
     if (!rows.length) {
-      document.getElementById('overview-insight').innerHTML = '<span class="insight-icon">✦</span><div><strong>Tidak ada data pada filter</strong><p>Coba ubah atau reset filter untuk melihat ringkasan.</p></div>';
+      document.getElementById('overview-insight').innerHTML = '<span class="insight-icon">✦</span><div><strong>Tidak ada data yang cocok</strong><p>Coba ubah pilihan atau tekan Reset Filter untuk melihat ringkasan.</p></div>';
       return;
     }
     const byMonth = d3.rollups(rows, v => d3.mean(v, d => d.max), d => d.tahun_bulan).map(([month, value]) => ({ month, value }));
     byMonth.sort((a, b) => b.value - a.value);
     const peak = byMonth[0];
     const crit = d3.rollups(rows, v => v.length, d => I.normPol(d.critical)).sort((a, b) => b[1] - a[1])[0];
-    document.getElementById('overview-insight').innerHTML = `<span class="insight-icon">✦</span><div><strong>Yang perlu diperhatikan</strong><p>Rata-rata Max ISPU tertinggi pada filter ini terjadi pada <b>${peak?.month || '—'}</b> (${I.fmt2.format(peak?.value || 0)} poin). Polutan kritis yang paling sering tercatat adalah <b>${I.POLLUTANT_LABELS[crit?.[0]] || crit?.[0] || '—'}</b>. Ini menunjukkan pola pada data pemantauan, bukan bukti penyebab pencemaran.</p></div>`;
+    document.getElementById('overview-insight').innerHTML = `<span class="insight-icon">✦</span><div><strong>Yang perlu diperhatikan</strong><p>Rata-rata ISPU tertinggi ditemukan pada ${peak ? `<b>${I.monthLabel(peak.month)}</b> (${I.fmt2.format(peak.value)} poin)` : '—'}. Polutan yang paling sering memiliki nilai tertinggi adalah <b>${I.POLLUTANT_LABELS[crit?.[0]] || crit?.[0] || '—'}</b>. Ini menunjukkan pola pada data pemantauan, bukan penyebab pencemaran.</p></div>`;
   }
 
   Object.assign(I, { renderKpis, renderTrend, renderCategory, renderOverviewInsight });
