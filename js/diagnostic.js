@@ -9,7 +9,7 @@
     const anomalies = allRows.filter(d => d.is_anomali_kategori === 1).length;
     const stats = [
       { label: 'Hari valid KPI', value: I.fmt0.format(valid.length), note: `dari ${I.fmt0.format(allRows.length)} baris terfilter` },
-      { label: 'Rata-rata kelengkapan parameter', value: I.fmtPct(complete), note: 'Rata-rata 6 parameter per hari' },
+      { label: 'Rata-rata kelengkapan parameter', value: valid.length ? I.fmtPct(complete) : '—', note: 'Rata-rata 6 parameter per hari' },
       { label: 'Anomali kategori sumber', value: I.fmt0.format(anomalies), note: 'Perbedaan label sumber dan hasil rekonsiliasi' }
     ];
     q.selectAll('.quality-stat')
@@ -20,6 +20,10 @@
   }
 
   function renderCompleteness(rows) {
+    if (!rows.length) {
+      I.empty('#completeness-chart');
+      return;
+    }
     const data = I.POLLUTANTS.map(p => ({
       label: I.POLLUTANT_LABELS[p],
       value: I.pct(rows.filter(d => Number.isFinite(d[p])).length, rows.length),
@@ -75,7 +79,7 @@
     const tbody = d3.select('#daily-table');
 
     tbody.selectAll('tr')
-      .data(page, d => d.tanggal)
+      .data(page, d => d?.tanggal)
       .join('tr')
       .html(d => {
         const cls = d.kategori === 'BAIK'
