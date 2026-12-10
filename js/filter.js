@@ -109,6 +109,9 @@
     document.getElementById('crumb-current').textContent = labels[page];
     document.getElementById('page-title').textContent = title[page];
     document.getElementById('page-subtitle').textContent = subtitle[page];
+    d3.selectAll('.nav-link').attr('aria-current', function () {
+      return this.dataset.page === page ? 'page' : null;
+    });
     I.render();
   }
 
@@ -129,14 +132,17 @@
     const note = document.getElementById('selection-note');
     if (filters.length) {
       note.hidden = false;
-      note.innerHTML = `Pilihan aktif: <strong>${I.escapeHtml(filters.join(' · '))}</strong> <button type="button" id="clear-crossfilter">Hapus pilihan silang</button>`;
-      document.getElementById('clear-crossfilter').onclick = () => {
-        I.state.month = 'all';
-        I.state.pollutant = 'all';
-        I.state.category = 'all';
-        I.state.tablePage = 0;
-        I.render();
-      };
+      const hasCrossfilter = I.state.month !== 'all' || I.state.pollutant !== 'all' || I.state.category !== 'all';
+      note.innerHTML = `Pilihan aktif: <strong>${I.escapeHtml(filters.join(' · '))}</strong>${hasCrossfilter ? ' <button type="button" id="clear-crossfilter">Hapus pilihan silang</button>' : ''}`;
+      if (hasCrossfilter) {
+        document.getElementById('clear-crossfilter').onclick = () => {
+          I.state.month = 'all';
+          I.state.pollutant = 'all';
+          I.state.category = 'all';
+          I.state.tablePage = 0;
+          I.render();
+        };
+      }
     } else {
       note.hidden = true;
       note.textContent = '';

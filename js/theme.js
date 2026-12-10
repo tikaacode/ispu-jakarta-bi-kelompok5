@@ -3,21 +3,16 @@
 
   const STORAGE_KEY = 'color-scheme';
   const meta = document.querySelector('meta[name="color-scheme"]');
-  const darkMql = window.matchMedia('(prefers-color-scheme: dark)');
-
-  function systemScheme() {
-    return darkMql.matches ? 'dark' : 'light';
-  }
 
   function currentScheme() {
-    const content = meta ? meta.getAttribute('content') : 'light dark';
+    const content = meta ? meta.getAttribute('content') : 'light';
     if (content === 'light' || content === 'dark') return content;
-    return systemScheme();
+    return 'light';
   }
 
   function applyScheme(value) {
     if (!meta) return;
-    meta.setAttribute('content', value === 'light' || value === 'dark' ? value : 'light dark');
+    meta.setAttribute('content', value === 'light' || value === 'dark' ? value : 'light');
     const btn = document.getElementById('theme-toggle');
     if (btn) {
       const active = currentScheme();
@@ -32,13 +27,8 @@
   function toggleTheme() {
     const target = currentScheme() === 'dark' ? 'light' : 'dark';
     try {
-      if (target === systemScheme()) {
-        localStorage.removeItem(STORAGE_KEY);
-        applyScheme('light dark');
-      } else {
-        localStorage.setItem(STORAGE_KEY, target);
-        applyScheme(target);
-      }
+      localStorage.setItem(STORAGE_KEY, target);
+      applyScheme(target);
     } catch {
       applyScheme(target);
     }
@@ -50,17 +40,14 @@
       btn.addEventListener('click', toggleTheme);
     }
     try {
-      applyScheme(localStorage.getItem(STORAGE_KEY) || 'light dark');
+      applyScheme(localStorage.getItem(STORAGE_KEY) || 'light');
     } catch {
-      applyScheme('light dark');
+      applyScheme('light');
     }
     window.addEventListener('storage', event => {
       if (event.key === STORAGE_KEY) {
-        applyScheme(event.newValue || 'light dark');
+        applyScheme(event.newValue || 'light');
       }
-    });
-    darkMql.addEventListener('change', () => {
-      applyScheme(meta ? meta.getAttribute('content') : 'light dark');
     });
   }
 
