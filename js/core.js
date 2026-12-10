@@ -34,6 +34,10 @@
 
   const fmt0 = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 });
   const fmt2 = new Intl.NumberFormat('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const monthFormatter = new Intl.DateTimeFormat('id-ID', { month: 'long', year: 'numeric' });
+  const dateFormatter = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+  const monthLabel = month => monthFormatter.format(new Date(`${month}-01T00:00:00`));
+  const dateLabel = date => dateFormatter.format(date);
   const fmtPct = v => `${fmt2.format(v ?? 0)}%`;
   const fmtNum = v => fmt2.format(v ?? 0);
   const pct = (n, d) => (d ? (n / d) * 100 : 0);
@@ -48,12 +52,12 @@
   const num = v => (v === '' || v === null || v === undefined ? null : (Number.isFinite(+v) ? +v : null));
 
   const KPI_DEFS = [
-    { code: 'KPI1', label: 'Hari tidak sehat & sangat tidak sehat', unit: '%', target: '≤ 25,00%', direction: 'turun', calc: rows => pct(rows.filter(d => ['TIDAK SEHAT', 'SANGAT TIDAK SEHAT'].includes(d.kategori)).length, rows.length) },
-    { code: 'KPI2', label: 'Hari dengan kualitas udara baik', unit: '%', target: '≥ 7,40%', direction: 'naik', calc: rows => pct(rows.filter(d => d.kategori === 'BAIK').length, rows.length) },
-    { code: 'KPI3', label: 'Rata-rata skor Max ISPU harian', unit: 'Poin', target: '≤ 82,00', direction: 'turun', calc: rows => avg(rows, 'max') },
-    { code: 'KPI4', label: 'Rata-rata indeks PM2.5 harian', unit: 'Poin', target: '≤ 80,00', direction: 'turun', calc: rows => avg(rows, 'pm25') },
-    { code: 'KPI5', label: 'Dominasi PM2.5 sebagai polutan kritis', unit: '%', target: '≤ 81,50%', direction: 'turun', calc: rows => pct(rows.filter(d => normPol(d.critical) === 'PM25').length, rows.length) },
-    { code: 'KPI6', label: 'Pangsa hari puncak stasiun DKI4', unit: '%', target: '≤ 31,00%', direction: 'turun', calc: rows => pct(rows.filter(d => d.kode_stasiun === 'DKI4').length, rows.length) }
+    { code: 'KPI1', label: 'Hari Tidak Sehat atau Sangat Tidak Sehat', unit: '%', target: '≤ 25,00%', direction: 'turun', calc: rows => pct(rows.filter(d => ['TIDAK SEHAT', 'SANGAT TIDAK SEHAT'].includes(d.kategori)).length, rows.length) },
+    { code: 'KPI2', label: 'Hari berkategori Baik', unit: '%', target: '≥ 7,40%', direction: 'naik', calc: rows => pct(rows.filter(d => d.kategori === 'BAIK').length, rows.length) },
+    { code: 'KPI3', label: 'Rata-rata ISPU tertinggi harian', unit: 'Poin', target: '≤ 82,00', direction: 'turun', calc: rows => avg(rows, 'max') },
+    { code: 'KPI4', label: 'Rata-rata ISPU untuk PM2.5', unit: 'Poin', target: '≤ 80,00', direction: 'turun', calc: rows => avg(rows, 'pm25') },
+    { code: 'KPI5', label: 'Hari saat PM2.5 menjadi polutan utama', unit: '%', target: '≤ 81,50%', direction: 'turun', calc: rows => pct(rows.filter(d => normPol(d.critical) === 'PM25').length, rows.length) },
+    { code: 'KPI6', label: 'Hari dengan ISPU tertinggi di Lubang Buaya', unit: '%', target: '≤ 31,00%', direction: 'turun', calc: rows => pct(rows.filter(d => d.kode_stasiun === 'DKI4').length, rows.length) }
   ];
 
   const state = {
@@ -145,7 +149,7 @@
     return { svg, w, h };
   }
 
-  function empty(selector, message = 'Tidak ada data untuk kombinasi filter ini.') {
+  function empty(selector, message = 'Tidak ada data yang cocok. Coba ubah pilihan data.') {
     document.querySelector(selector).innerHTML = `<div class="empty-state">${escapeHtml(message)}</div>`;
   }
 
@@ -242,10 +246,10 @@
   }
 
   function periodText(rows) {
-    if (!rows.length) return 'Tidak ada data pada filter ini';
+    if (!rows.length) return 'Tidak ada data yang cocok dengan pilihan ini';
     const dates = rows.map(d => d.date).filter(Boolean).sort((a, b) => a - b);
     if (!dates.length) return 'Periode tidak tersedia';
-    return `${d3.timeFormat('%d %b %Y')(dates[0])} – ${d3.timeFormat('%d %b %Y')(dates[dates.length - 1])}`;
+    return `${dateLabel(dates[0])} – ${dateLabel(dates[dates.length - 1])}`;
   }
 
   window.ISPU = {
@@ -258,6 +262,8 @@
     store,
     fmt0,
     fmt2,
+    monthLabel,
+    dateLabel,
     fmtPct,
     fmtNum,
     pct,

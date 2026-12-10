@@ -54,7 +54,7 @@
       console.error(error);
       document.querySelector('.main-content').insertAdjacentHTML(
         'beforeend',
-        `<div class="load-error"><strong>Data dashboard belum berhasil dimuat.</strong><p>Jalankan halaman melalui Live Server dari root repository agar path data/dashboard dapat dibaca. Pastikan file CSV/JSON tersedia dan internet aktif untuk memuat D3.js.</p><small>${I.escapeHtml(error.message || 'Kesalahan pemuatan data')}</small></div>`
+        `<div class="load-error"><strong>Data belum dapat ditampilkan.</strong><p>Buka dashboard melalui Herd atau server lokal dari folder proyek. Pastikan berkas data tersedia dan koneksi internet aktif.</p><small>Detail teknis: ${I.escapeHtml(error.message || 'Terjadi kesalahan saat memuat data.')}</small></div>`
       );
     }
   }

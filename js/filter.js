@@ -78,7 +78,7 @@
     document.getElementById('filter-day').value = 'all';
     document.getElementById('table-search').value = '';
     I.render();
-    I.showToast('Semua filter telah direset.');
+    I.showToast('Semua pilihan dikembalikan ke keadaan awal.');
   }
 
   function setPage(page) {
@@ -97,13 +97,13 @@
     };
     const title = {
       overview: 'Gambaran kualitas udara Jakarta',
-      analysis: 'Pola dan faktor kualitas udara',
-      diagnostic: 'Detail pemantauan dan kualitas data'
+      analysis: 'Bandingkan kondisi udara',
+      diagnostic: 'Detail dan pemeriksaan data'
     };
     const subtitle = {
-      overview: 'Ringkasan kondisi ISPU, tren bulanan, dan indikator utama dari data historis.',
-      analysis: 'Bandingkan kondisi berdasarkan waktu, stasiun pemantauan, dan polutan kritis.',
-      diagnostic: 'Telusuri catatan harian dan periksa kelengkapan data parameter.'
+      overview: 'ISPU (Indeks Standar Pencemar Udara) menggambarkan kondisi udara. Lihat ringkasan, perubahan bulanan, dan enam ukuran utama.',
+      analysis: 'Lihat perbedaan nilai menurut waktu, stasiun pemantauan, dan jenis polutan.',
+      diagnostic: 'Lihat catatan harian dan ketersediaan data untuk enam jenis polutan.'
     };
 
     document.getElementById('crumb-current').textContent = labels[page];
@@ -118,22 +118,25 @@
   function updateFilterInfo(rows, valid) {
     const filters = [];
     if (I.state.year !== 'all') filters.push(I.state.year);
-    if (I.state.station !== 'all') filters.push(I.state.station);
+    if (I.state.station !== 'all') {
+      const station = I.store.daily.find(d => d.kode_stasiun === I.state.station);
+      filters.push(station?.nama_stasiun ? `${I.state.station} · ${station.nama_stasiun}` : I.state.station);
+    }
     if (I.state.season !== 'all') filters.push(I.state.season);
     if (I.state.day !== 'all') filters.push(I.state.day === 'Weekend' ? 'Akhir pekan' : 'Hari kerja');
-    if (I.state.month !== 'all') filters.push(I.state.month);
+    if (I.state.month !== 'all') filters.push(I.monthLabel(I.state.month));
     if (I.state.pollutant !== 'all') filters.push(I.POLLUTANT_LABELS[I.state.pollutant] || I.state.pollutant);
     if (I.state.category !== 'all') filters.push(I.state.category);
 
-    document.getElementById('filter-count').textContent = filters.length ? `${filters.length} filter aktif` : 'Semua data';
-    document.getElementById('valid-basis').textContent = `${I.fmt0.format(valid.length)} hari valid KPI`;
+    document.getElementById('filter-count').textContent = filters.length ? `${filters.length} pilihan aktif` : 'Semua data';
+    document.getElementById('valid-basis').textContent = `${I.fmt0.format(valid.length)} catatan digunakan`;
     document.getElementById('period-label').textContent = I.periodText(valid);
 
     const note = document.getElementById('selection-note');
     if (filters.length) {
       note.hidden = false;
       const hasCrossfilter = I.state.month !== 'all' || I.state.pollutant !== 'all' || I.state.category !== 'all';
-      note.innerHTML = `Pilihan aktif: <strong>${I.escapeHtml(filters.join(' · '))}</strong>${hasCrossfilter ? ' <button type="button" id="clear-crossfilter">Hapus pilihan silang</button>' : ''}`;
+      note.innerHTML = `Pilihan aktif: <strong>${I.escapeHtml(filters.join(' · '))}</strong>${hasCrossfilter ? ' <button type="button" id="clear-crossfilter">Hapus pilihan dari grafik</button>' : ''}`;
       if (hasCrossfilter) {
         document.getElementById('clear-crossfilter').onclick = () => {
           I.state.month = 'all';
