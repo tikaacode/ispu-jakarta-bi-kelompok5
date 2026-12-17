@@ -1,0 +1,62 @@
+name: Deploy dashboard to GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+    types:
+      - closed
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.event_name != 'pull_request' || github.event.pull_request.merged == true
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Stage dashboard files only
+        shell: bash
+        run: |
+          mkdir -p public/css public/js public/data/dashboard
+          cp index.html public/
+          cp -R css/. public/css/
+          cp -R js/. public/js/
+          cp data/dashboard/ispu_harian.csv public/data/dashboard/
+          cp data/dashboard/agg_bulanan.csv public/data/dashboard/
+          cp data/dashboard/kpi_ringkasan.json public/data/dashboard/
+          cp data/dashboard/sankey_stasiun_polutan_kategori.json public/data/dashboard/
+          cp data/dashboard/data_quality.json public/data/dashboard/
+          for favicon in favicon.ico favicon.svg favicon.png; do
+            if [ -f "$favicon" ]; then
+              cp "$favicon" public/
+            fi
+          done
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
