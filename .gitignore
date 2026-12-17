@@ -238,3 +238,11 @@ desktop.ini
 .vscode/
 .idea/
 
+# Files that should not be committed or published
+*.zip
+.env.*
+*.pyc
+*.sqlite
+*.sqlite3
+data/warehouse/
+
