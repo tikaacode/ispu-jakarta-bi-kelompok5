@@ -74,6 +74,18 @@
   color: light-dark(#9a6c1d, #eab963);
 }
 
+.kpi-status.is-met {
+  color: light-dark(#2e734e, #7ee0a8);
+}
+
+.kpi-status.is-not-met {
+  color: light-dark(#a43e3e, #f49b9f);
+}
+
+.kpi-status.is-unknown {
+  color: var(--muted);
+}
+
 .overview-grid {
   grid-template-columns: 1.65fr 1fr;
 }

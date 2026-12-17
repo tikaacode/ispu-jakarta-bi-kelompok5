@@ -101,7 +101,7 @@
       diagnostic: 'Detail dan pemeriksaan data'
     };
     const subtitle = {
-      overview: 'ISPU (Indeks Standar Pencemar Udara) menggambarkan kondisi udara. Lihat ringkasan, perubahan bulanan, dan enam ukuran utama.',
+      overview: 'ISPU (Indeks Standar Pencemar Udara) menunjukkan tingkat pencemaran udara. Lihat ringkasan, perubahan bulanan, dan enam ukuran utama.',
       analysis: 'Lihat perbedaan nilai menurut waktu, stasiun pemantauan, dan jenis polutan.',
       diagnostic: 'Lihat catatan harian dan ketersediaan data untuk enam jenis polutan.'
     };

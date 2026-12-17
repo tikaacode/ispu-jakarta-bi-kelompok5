@@ -67,6 +67,67 @@
     });
   }
 
+  function renderAnalysisInsight(rows) {
+    const insight = document.querySelector('#analysis-insight p');
+    if (!rows.length) {
+      insight.textContent = 'Tidak ada catatan yang cocok dengan pilihan saat ini. Ubah pilihan data untuk membandingkan hasil.';
+      return;
+    }
+
+    const comparisons = [
+      {
+        label: 'hari kerja dan akhir pekan',
+        groups: d3.rollups(rows, values => d3.mean(values, d => d.max), d => d.jenis_hari)
+          .map(([key, value]) => ({ label: key === 'Weekend' ? 'akhir pekan' : 'hari kerja', value }))
+      },
+      {
+        label: 'musim hujan dan kemarau',
+        groups: d3.rollups(rows, values => d3.mean(values, d => d.max), d => d.musim)
+          .map(([key, value]) => ({ label: key.toLowerCase(), value }))
+      }
+    ];
+    const largestDifference = comparisons
+      .map(comparison => ({
+        ...comparison,
+        difference: comparison.groups.length === 2
+          ? Math.abs(comparison.groups[0].value - comparison.groups[1].value)
+          : null
+      }))
+      .filter(comparison => comparison.difference !== null)
+      .sort((a, b) => b.difference - a.difference)[0];
+
+    const stations = d3.rollups(
+      rows,
+      values => ({ name: values[0].nama_stasiun || values[0].kode_stasiun, value: d3.mean(values, d => d.max) }),
+      d => d.kode_stasiun
+    ).map(([, values]) => values).sort((a, b) => b.value - a.value);
+    const knownPollutants = rows.filter(d => I.normPol(d.critical) !== 'N/A');
+    const pollutants = d3.rollups(knownPollutants, values => values.length, d => I.normPol(d.critical))
+      .sort((a, b) => b[1] - a[1])[0];
+
+    const statements = [];
+    if (largestDifference) {
+      const [first, second] = largestDifference.groups;
+      const higher = first.value >= second.value ? first : second;
+      const lower = first.value >= second.value ? second : first;
+      statements.push(
+        `Perbedaan terbesar antara ${largestDifference.label} terlihat pada ${higher.label} (${I.fmt2.format(higher.value)} poin) dibanding ${lower.label} (${I.fmt2.format(lower.value)} poin), selisih ${I.fmt2.format(largestDifference.difference)} poin.`
+      );
+    }
+    if (stations.length) {
+      statements.push(
+        `Di antara catatan saat stasiun menjadi yang tertinggi di Jakarta, rata-rata terbesar tercatat di ${I.escapeHtml(stations[0].name)} (${I.fmt2.format(stations[0].value)} poin).`
+      );
+    }
+    if (pollutants) {
+      const name = I.POLLUTANT_LABELS[pollutants[0]] || pollutants[0];
+      statements.push(
+        `${I.escapeHtml(name)} paling sering memiliki nilai ISPU tertinggi (${I.fmt0.format(pollutants[1])} dari ${I.fmt0.format(knownPollutants.length)} catatan).`
+      );
+    }
+    insight.innerHTML = `${statements.join(' ')} Perbandingan ini menunjukkan pola dalam data, bukan penyebabnya.`;
+  }
+
   function renderSankey(rows) {
     if (!rows.length) {
       I.empty('#sankey-chart');
@@ -273,5 +334,5 @@
     });
   }
 
-  Object.assign(I, { renderWeekday, renderSeason, renderStations, renderPollutants, renderSankey });
+  Object.assign(I, { renderWeekday, renderSeason, renderStations, renderPollutants, renderAnalysisInsight, renderSankey });
 })();
