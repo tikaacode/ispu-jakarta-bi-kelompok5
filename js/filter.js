@@ -23,7 +23,9 @@
       .attr('value', d => d)
       .text(d => {
         const found = I.store.daily.find(r => r.kode_stasiun === d);
-        return found ? `${d} · ${found.nama_stasiun}` : d;
+        return found
+          ? `${d} — ${found.nama_stasiun} (${found.kota_administrasi})`
+          : d;
       });
 
     ['year', 'station', 'season', 'day'].forEach(key => {
@@ -69,6 +71,7 @@
       month: 'all',
       pollutant: 'all',
       category: 'all',
+      sankeySelection: null,
       search: '',
       tablePage: 0
     });
@@ -97,13 +100,13 @@
     };
     const title = {
       overview: 'Gambaran kualitas udara Jakarta',
-      analysis: 'Bandingkan kondisi udara',
-      diagnostic: 'Detail dan pemeriksaan data'
+      analysis: 'Perbandingan kondisi udara',
+      diagnostic: 'Detail dan kualitas data'
     };
     const subtitle = {
-      overview: 'ISPU (Indeks Standar Pencemar Udara) menunjukkan tingkat pencemaran udara. Lihat ringkasan, perubahan bulanan, dan enam ukuran utama.',
-      analysis: 'Lihat perbedaan nilai menurut waktu, stasiun pemantauan, dan jenis polutan.',
-      diagnostic: 'Lihat catatan harian dan ketersediaan data untuk enam jenis polutan.'
+      overview: 'Ringkasan kondisi, tren bulanan, dan enam ukuran utama.',
+      analysis: 'Bandingkan ISPU menurut hari, musim, stasiun, dan polutan.',
+      diagnostic: 'Periksa catatan harian dan kelengkapan enam polutan.'
     };
 
     document.getElementById('crumb-current').textContent = labels[page];
@@ -120,12 +123,14 @@
     if (I.state.year !== 'all') filters.push(I.state.year);
     if (I.state.station !== 'all') {
       const station = I.store.daily.find(d => d.kode_stasiun === I.state.station);
-      filters.push(station?.nama_stasiun ? `${I.state.station} · ${station.nama_stasiun}` : I.state.station);
+      filters.push(station?.nama_stasiun
+        ? `${I.state.station} — ${station.nama_stasiun} (${station.kota_administrasi})`
+        : I.state.station);
     }
     if (I.state.season !== 'all') filters.push(I.state.season);
     if (I.state.day !== 'all') filters.push(I.state.day === 'Weekend' ? 'Akhir pekan' : 'Hari kerja');
     if (I.state.month !== 'all') filters.push(I.monthLabel(I.state.month));
-    if (I.state.pollutant !== 'all') filters.push(I.POLLUTANT_LABELS[I.state.pollutant] || I.state.pollutant);
+    if (I.state.pollutant !== 'all') filters.push(I.pollutantFullLabel(I.state.pollutant));
     if (I.state.category !== 'all') filters.push(I.state.category);
 
     document.getElementById('filter-count').textContent = filters.length ? `${filters.length} pilihan aktif` : 'Semua data';

@@ -124,6 +124,7 @@
   border-top: 1px solid var(--line-soft);
   font-size: 12px;
   color: var(--ink-body);
+  vertical-align: middle;
 }
 
 .table-scroll tr:hover td {

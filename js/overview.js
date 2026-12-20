@@ -12,26 +12,47 @@
       .attr('class', 'kpi-card')
       .html(d => {
         const meta = I.store.summary?.kpi?.find(item => item.kode === d.code);
-        const display = d.value === null
+        const stationScopedKpi = d.code === 'KPI6' && I.state.station !== 'all';
+        const display = d.value === null || stationScopedKpi
           ? '—'
           : d.unit === '%'
             ? I.fmtPct(d.value)
             : `${I.fmt2.format(d.value)} <small style="font-size:10px;font-weight:600">poin</small>`;
-        const target = Number.isFinite(meta?.target)
+        const hasTarget = Number.isFinite(meta?.target);
+        const targetValue = hasTarget
           ? `${I.fmt2.format(meta.target)}${d.unit === '%' ? '%' : ' poin'}`
-          : d.target;
-        const status = d.value === null
-          ? { label: 'Belum ada data', className: 'is-unknown' }
-          : Number.isFinite(meta?.target)
-            ? d.direction === 'turun'
-              ? d.value <= meta.target
-                ? { label: 'Mencapai target', className: 'is-met' }
-                : { label: 'Belum mencapai target', className: 'is-not-met' }
-              : d.value >= meta.target
-                ? { label: 'Mencapai target', className: 'is-met' }
-                : { label: 'Belum mencapai target', className: 'is-not-met' }
-            : { label: 'Target tidak tersedia', className: 'is-unknown' };
-        return `<div class="kpi-top"><span class="kpi-label">${d.label}</span></div><div class="kpi-value">${display}</div><div class="kpi-meta"><span>Target ${target}</span><strong class="kpi-status ${status.className}">${status.label}</strong></div>`;
+          : d.target.replace(/^[≤≥]\s*/, '');
+        const target = `Target: ${d.direction === 'turun' ? 'Maksimal' : 'Minimal'} ${targetValue}${stationScopedKpi ? ' (semua stasiun)' : ''}`;
+        const indicatorNote = d.code === 'KPI4'
+          ? I.pollutantDescription('PM25')
+          : d.code === 'KPI5'
+            ? 'Polutan kritis: parameter dengan indeks ISPU tertinggi hari itu.'
+            : '';
+        let status;
+        let difference = '';
+        if (stationScopedKpi) {
+          status = { label: 'Tidak dapat dinilai', className: 'is-unknown' };
+          difference = 'Pilih Semua stasiun untuk menilai pangsa DKI4.';
+        } else if (d.value === null) {
+          status = { label: 'Tidak dapat dinilai', className: 'is-unknown' };
+          difference = 'Data tidak cukup untuk membandingkan target.';
+        } else if (!hasTarget) {
+          status = { label: 'Target tidak tersedia', className: 'is-unknown' };
+        } else {
+          const meetsTarget = d.direction === 'turun'
+            ? d.value <= meta.target
+            : d.value >= meta.target;
+          if (meetsTarget) {
+            status = { label: 'Mencapai target', className: 'is-met' };
+          } else {
+            status = { label: 'Belum mencapai target', className: 'is-not-met' };
+          }
+          const delta = Math.abs(d.value - meta.target);
+          difference = delta === 0
+            ? 'Nilai saat ini tepat pada target.'
+            : `Nilai saat ini ${I.fmt2.format(delta)}${d.unit === '%' ? ' poin persentase' : ' poin'} ${d.value > meta.target ? 'di atas' : 'di bawah'} target.`;
+        }
+        return `<div class="kpi-top"><span class="kpi-label">${d.label}${indicatorNote ? `<small class="kpi-hint">${indicatorNote}</small>` : ''}</span></div><div class="kpi-value">${display}</div><div class="kpi-meta"><span class="kpi-target">${target}</span><strong class="kpi-status ${status.className}">${status.label}</strong>${difference ? `<small class="kpi-note">${difference}</small>` : ''}</div>`;
       });
   }
 
@@ -172,19 +193,13 @@
       return;
     }
     const unhealthyPct = I.pct(rows.filter(d => ['TIDAK SEHAT', 'SANGAT TIDAK SEHAT'].includes(d.kategori)).length, rows.length);
-    const unhealthyTarget = I.store.summary?.kpi?.find(item => item.kode === 'KPI1')?.target;
-    const categoryStatus = Number.isFinite(unhealthyTarget)
-      ? unhealthyPct > unhealthyTarget
-        ? `masih di atas target ${I.fmtPct(unhealthyTarget)}`
-        : `sudah memenuhi target ${I.fmtPct(unhealthyTarget)}`
-      : '';
     const byMonth = d3.rollups(rows, v => d3.mean(v, d => d.max), d => d.tahun_bulan).map(([month, value]) => ({ month, value }));
     byMonth.sort((a, b) => b.value - a.value);
     const peak = byMonth[0];
     const knownPollutants = rows.filter(d => I.normPol(d.critical) !== 'N/A');
     const crit = d3.rollups(knownPollutants, v => v.length, d => I.normPol(d.critical)).sort((a, b) => b[1] - a[1])[0];
     const pollutantPct = crit ? I.fmtPct(I.pct(crit[1], knownPollutants.length)) : '—';
-    const insight = `Dari ${I.fmt0.format(rows.length)} catatan yang dihitung, ${I.fmtPct(unhealthyPct)} berkategori Tidak Sehat atau Sangat Tidak Sehat${categoryStatus ? ` (${categoryStatus})` : ''}. Rata-rata bulanan tertinggi tercatat pada ${peak ? `<b>${I.monthLabel(peak.month)}</b> (${I.fmt2.format(peak.value)} poin)` : '—'}. Polutan yang paling sering mencatat nilai tertinggi adalah <b>${I.POLLUTANT_LABELS[crit?.[0]] || crit?.[0] || 'belum diketahui'}</b> (${pollutantPct}). Kategori mengikuti data sumber; temuan ini menunjukkan pola, bukan penyebab pencemaran.`;
+    const insight = `${I.fmtPct(unhealthyPct)} dari ${I.fmt0.format(rows.length)} catatan berkategori Tidak Sehat atau Sangat Tidak Sehat. Rata-rata ISPU bulanan tertinggi: ${peak ? `<b>${I.monthLabel(peak.month)}</b> (${I.fmt2.format(peak.value)} poin)` : '—'}. Polutan kritis paling sering: <b>${crit ? I.pollutantFullLabel(crit[0]) : 'belum diketahui'}</b> (${pollutantPct}). Kategori mengikuti data sumber.`;
     document.getElementById('overview-insight').innerHTML = `<span class="insight-icon" aria-hidden="true">i</span><div><strong>Temuan utama pada data terpilih</strong><p>${insight}</p></div>`;
   }
 

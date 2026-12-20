@@ -18,18 +18,20 @@ Jangan membuka file dengan klik ganda (`file://`) karena browser dapat memblokir
 ## Halaman dashboard
 
 - **Ringkasan:** enam KPI, tren bulanan Max ISPU, komposisi kategori, dan ringkasan insight. Grafik tren memakai `agg_bulanan.csv` pada kondisi tanpa filter; ketika filter aktif, tren dihitung kembali dari data harian agar hasilnya mengikuti filter.
-- **Analisis:** perbandingan weekday/weekend, musim, stasiun, polutan kritis, dan alur stasiun → polutan → kategori. Diagram alur memakai `sankey_stasiun_polutan_kategori.json` pada kondisi awal dan dihitung ulang dari data harian ketika filter berubah.
-- **Detail & kualitas data:** kelengkapan parameter, catatan kualitas data, serta tabel pengamatan harian dengan pencarian dan pagination.
+- **Analisis:** perbandingan hari kerja/akhir pekan, musim, stasiun, polutan kritis, dan alur stasiun → polutan → kategori. Perbandingan ISPU memakai rata-rata Max ISPU harian; grafik polutan kritis menghitung jumlah hari, bukan emisi atau konsentrasi. Musim mengikuti klasifikasi bulan pada ETL (hujan: Oktober–Maret; kemarau: April–September), bukan pengukuran curah hujan. Grafik stasiun hanya mencakup catatan saat stasiun tersebut menjadi lokasi puncak ISPU regional.
+- **Detail & kualitas data:** kelengkapan parameter, catatan kualitas data, serta tabel pengamatan harian dengan pencarian dan pagination. Nilai parameter yang ditampilkan adalah indeks ISPU, bukan konsentrasi dalam µg/m³.
 
 ## Interaksi
 
 - Filter global: tahun, stasiun, musim, dan jenis hari.
 - Klik titik pada tren bulanan untuk membuka halaman detail dengan pilihan bulan.
 - Klik batang stasiun atau polutan untuk menerapkan cross-filter.
-- Klik nama node pada diagram alur untuk menerapkan pilihan silang.
+- Pilih node stasiun, polutan, atau kategori Sankey untuk menyorot alur terkait; pilih node yang sama atau tekan **Hapus sorotan** untuk membersihkannya. Sorotan ini bersifat lokal pada diagram, bukan filter global. Alur polutan–kategori merangkum pasangan data lintas stasiun pada data terpilih dan tidak menunjukkan sebab-akibat atau satu jalur unik.
 - Tooltip pada elemen grafik.
 - Reset filter global dan pilihan silang.
 - Tampilan dimulai pada **Mode terang**; toggle **Mode gelap / Mode terang** (`theme.js` + CSS `light-dark()`) menyimpan pilihan terakhir di `localStorage`.
+
+Nama parameter polutan dilengkapi keterangan: PM2.5 (partikel halus berdiameter ≤2,5 µm), PM10 (partikel berdiameter ≤10 µm), SO2 (sulfur dioksida), CO (karbon monoksida), O3 (ozon permukaan), dan NO2 (nitrogen dioksida). Istilah **polutan kritis** berarti parameter dengan indeks ISPU tertinggi pada catatan pengukuran harian; ini bukan bukti penyebab tunggal pencemaran.
 
 ## Struktur kode dashboard
 
@@ -42,6 +44,8 @@ Jangan membuka file dengan klik ganda (`file://`) karena browser dapat memblokir
 Semua KPI dihitung di sisi browser dari `data/dashboard/ispu_harian.csv` dan hanya memakai baris dengan `is_valid_kpi === 1`. Label kategori KPI memakai kolom `kategori` (label sumber), mengikuti basis yang ditetapkan pada data dictionary dan uji akurasi kelompok. Nilai kosong parameter tidak diubah menjadi nol.
 
 Target yang ditampilkan pada kartu adalah target pada KPI ringkasan repository. Dashboard bersifat pemantauan historis, bukan sistem peringatan real-time dan bukan alat untuk menyimpulkan sebab-akibat pencemaran.
+
+Kartu KPI menjelaskan target sebagai batas maksimal atau minimal, status pencapaian, dan selisih dalam poin atau poin persentase. KPI pangsa hari puncak DKI4 tetap memakai rumus dan baris terpilih yang sama. Saat filter stasiun tertentu aktif, nilainya tidak ditampilkan dan status menjadi **Tidak dapat dinilai**, karena penyaringan ke satu stasiun akan membuat hasil 100% atau 0% dan tidak lagi mewakili pangsa regional. Pilih **Semua stasiun** untuk membaca KPI tersebut.
 
 ## File tambahan
 

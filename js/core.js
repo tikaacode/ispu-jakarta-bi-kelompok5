@@ -28,8 +28,16 @@
 
   const POLLUTANTS = ['pm25', 'pm10', 'so2', 'co', 'o3', 'no2'];
   const POLLUTANT_LABELS = {
-    pm25: 'PM2.5', pm10: 'PM10', so2: 'SO₂', co: 'CO', o3: 'O₃', no2: 'NO₂',
-    PM25: 'PM2.5', PM10: 'PM10', SO2: 'SO₂', CO: 'CO', O3: 'O₃', NO2: 'NO₂'
+    pm25: 'PM2.5', pm10: 'PM10', so2: 'SO2', co: 'CO', o3: 'O3', no2: 'NO2',
+    PM25: 'PM2.5', PM10: 'PM10', SO2: 'SO2', CO: 'CO', O3: 'O3', NO2: 'NO2'
+  };
+  const POLLUTANT_DESCRIPTIONS = {
+    PM25: 'partikel halus berdiameter ≤2,5 µm',
+    PM10: 'partikel berdiameter ≤10 µm',
+    SO2: 'sulfur dioksida',
+    CO: 'karbon monoksida',
+    O3: 'ozon permukaan',
+    NO2: 'nitrogen dioksida'
   };
 
   const fmt0 = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 });
@@ -46,6 +54,14 @@
     return values.length ? d3.mean(values) : null;
   };
   const normPol = v => String(v ?? '').toUpperCase().replaceAll('.', '');
+  const pollutantCode = v => normPol(v).replaceAll('₂', '2');
+  const pollutantDescription = v => POLLUTANT_DESCRIPTIONS[pollutantCode(v)] || '';
+  const pollutantFullLabel = v => {
+    const code = pollutantCode(v);
+    const label = POLLUTANT_LABELS[code] || String(v ?? 'Tidak diketahui');
+    const description = pollutantDescription(code);
+    return description ? `${label} (${description})` : label;
+  };
   const categoryColor = key => COLORS.categories[key] || '#9aa8b6';
   const categoryOrder = key => ({ BAIK: 1, SEDANG: 2, 'TIDAK SEHAT': 3, 'SANGAT TIDAK SEHAT': 4, BERBAHAYA: 5 }[key] ?? 9);
   const validRows = rows => rows.filter(d => d.is_valid_kpi === 1 && Number.isFinite(d.max));
@@ -69,6 +85,7 @@
     month: 'all',
     pollutant: 'all',
     category: 'all',
+    sankeySelection: null,
     search: '',
     tablePage: 0
   };
@@ -153,7 +170,7 @@
     document.querySelector(selector).innerHTML = `<div class="empty-state">${escapeHtml(message)}</div>`;
   }
 
-  function drawBars(selector, data, { key = 'label', value = 'value', format = v => fmt2.format(v), onClick = null, color = COLORS.blue, unit = '', minHeight = 220 } = {}) {
+  function drawBars(selector, data, { key = 'label', value = 'value', format = v => fmt2.format(v), onClick = null, color = COLORS.blue, unit = '', detail = null, minHeight = 220 } = {}) {
     const chartData = data.filter(d => Number.isFinite(d[value]));
     if (!chartData.length) {
       empty(selector);
@@ -162,7 +179,8 @@
     const fmt = typeof format === 'function' ? format : v => format.format(v);
     const labelColor = cssVar('--chart-label', '#637d96');
     const { svg, w, h } = svgRoot(selector, minHeight);
-    const m = { top: 10, right: 56, bottom: 32, left: Math.min(126, Math.max(96, w * 0.34)) };
+    const valueLabelWidth = d3.max(chartData, d => `${fmt(d[value])}${unit}`.length) * 6.2 + 6;
+    const m = { top: 10, right: Math.max(56, Math.min(valueLabelWidth, w * 0.4)), bottom: 32, left: Math.min(126, Math.max(96, w * 0.34)) };
     const x = d3.scaleLinear().domain([0, (d3.max(chartData, d => d[value]) || 0) * 1.16 || 1]).nice().range([m.left, w - m.right]);
     const y = d3.scaleBand().domain(chartData.map(d => d[key])).range([m.top, h - m.bottom]).padding(0.25);
 
@@ -179,12 +197,12 @@
       .attr('width', 0)
       .attr('rx', 4)
       .attr('fill', d => d.color || color)
-      .on('mouseenter', (event, d) => showTooltip(event, `<strong>${escapeHtml(d[key])}</strong><br>${fmt(d[value])}${unit}`))
+      .on('mouseenter', (event, d) => showTooltip(event, `<strong>${escapeHtml(d[key])}</strong><br>${fmt(d[value])}${unit}${detail ? `<br>${escapeHtml(detail(d))}` : ''}`))
       .on('mousemove', moveTooltip)
       .on('mouseleave', hideTooltip)
       .on('click', (event, d) => onClick && onClick(d))
     if (onClick) {
-      bindKeyboardActivation(bars, d => `${d[key]}: ${fmt(d[value])}${unit}`, (event, d) => onClick(d));
+      bindKeyboardActivation(bars, d => `${d[key]}: ${fmt(d[value])}${unit}${detail ? `. ${detail(d)}` : ''}`, (event, d) => onClick(d));
     }
     bars.transition()
       .duration(dur)
@@ -194,12 +212,13 @@
     svg.selectAll('.bar-value')
       .data(chartData)
       .join('text')
+      .attr('class', 'bar-value')
       .attr('x', d => Math.min(w - m.right + 2, x(d[value]) + 6))
       .attr('y', d => y(d[key]) + y.bandwidth() / 2 + 4)
       .attr('font-size', 11)
       .attr('fill', labelColor)
       .attr('opacity', 0)
-      .text(d => fmt(d[value]))
+      .text(d => `${fmt(d[value])}${unit}`)
       .transition()
       .duration(dur)
       .attr('opacity', 1);
@@ -257,6 +276,10 @@
     COLORS,
     POLLUTANTS,
     POLLUTANT_LABELS,
+    POLLUTANT_DESCRIPTIONS,
+    pollutantCode,
+    pollutantDescription,
+    pollutantFullLabel,
     KPI_DEFS,
     state,
     store,

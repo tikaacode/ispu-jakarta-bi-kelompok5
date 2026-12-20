@@ -9,9 +9,9 @@
     const complete = measuredCounts.length ? d3.mean(measuredCounts, n => (n / 6) * 100) : null;
     const anomalies = allRows.filter(d => d.is_anomali_kategori === 1).length;
     const stats = [
-      { label: 'Catatan yang dihitung', value: I.fmt0.format(valid.length), note: `dari ${I.fmt0.format(allRows.length)} catatan pada pilihan ini` },
-      { label: 'Ketersediaan polutan', value: complete === null ? '—' : I.fmtPct(complete), note: 'Rata-rata data tersedia dari 6 jenis polutan' },
-      { label: 'Ketidaksesuaian kategori sumber', value: I.fmt0.format(anomalies), note: 'Kategori sumber berbeda dari nilai ISPU' }
+      { label: 'Catatan dihitung', value: I.fmt0.format(valid.length), note: `dari ${I.fmt0.format(allRows.length)} catatan terpilih` },
+      { label: 'Kelengkapan polutan', value: complete === null ? '—' : I.fmtPct(complete), note: 'Rata-rata dari 6 polutan' },
+      { label: 'Kategori tidak sesuai nilai', value: I.fmt0.format(anomalies), note: 'Mengikuti kategori dari sumber' }
     ];
     q.selectAll('.quality-stat')
       .data(stats)
@@ -28,11 +28,13 @@
     const data = I.POLLUTANTS.map(p => ({
       label: I.POLLUTANT_LABELS[p],
       value: I.pct(rows.filter(d => Number.isFinite(d[p])).length, rows.length),
-      code: p
+      code: p,
+      detail: I.pollutantDescription(p)
     }));
     I.drawBars('#completeness-chart', data, {
       format: v => `${I.fmt2.format(v)}%`,
       unit: '',
+      detail: d => d.detail,
       color: '#6ca9d0',
       minHeight: 225
     });
@@ -44,20 +46,20 @@
     const fkIssues = dq.pelanggaran_foreign_key ?? 0;
     const notes = [
       {
-        title: 'Catatan yang tidak ikut dihitung',
-        body: 'Perhitungan hanya memakai catatan yang memenuhi syarat. Catatan tanpa nilai ISPU utama atau tanpa stasiun pemantauan tidak ikut dihitung.'
+        title: 'Catatan yang dihitung',
+        body: 'Hanya catatan dengan nilai ISPU dan stasiun yang digunakan.'
       },
       {
-        title: 'Ketidaksesuaian kategori sumber',
-        body: `Pada seluruh periode yang dianalisis, ${I.fmt0.format(anomalyCount)} catatan memiliki kategori pada data sumber yang berbeda dari kategori berdasarkan nilai ISPU. Agar angka dashboard tetap sesuai dengan hasil acuan tugas, perhitungan tetap memakai kategori dari data sumber.`
+        title: 'Kategori dari sumber',
+        body: `${I.fmt0.format(anomalyCount)} catatan memiliki kategori yang berbeda dari rentang nilai ISPU. Angka tetap memakai kategori sumber.`
       },
       {
-        title: 'Data polutan yang belum tersedia',
-        body: 'Nilai polutan yang kosong tidak dianggap nol. Grafik di atas menunjukkan persentase catatan yang memiliki nilai untuk setiap polutan.'
+        title: 'Nilai kosong',
+        body: 'Data polutan yang kosong tidak dihitung sebagai nol.'
       },
       {
-        title: 'Cara membaca catatan harian',
-        body: `Sebanyak ${I.fmt2.format(dq['match_rate_kunci_%']?.['tanggal_key -> dim_waktu.tanggal_key'] ?? 100)}% tanggal cocok dengan kalender dan ${fkIssues === 0 ? 'tidak ada catatan yang kehilangan data pendukung' : `${I.fmt0.format(fkIssues)} catatan kehilangan data pendukung`}. Setiap catatan mewakili stasiun dengan nilai ISPU tertinggi di Jakarta pada hari itu, bukan data dari semua stasiun.`
+        title: 'Kecocokan data',
+        body: `${I.fmt2.format(dq['match_rate_kunci_%']?.['tanggal_key -> dim_waktu.tanggal_key'] ?? 100)}% tanggal cocok dengan kalender; ${fkIssues === 0 ? 'semua catatan memiliki data pendukung' : `${I.fmt0.format(fkIssues)} catatan kehilangan data pendukung`}.`
       }
     ];
     d3.select('#quality-notes')
@@ -73,7 +75,7 @@
       .sort((a, b) => b.tanggal.localeCompare(a.tanggal))
       .filter(d => {
         if (!I.state.search) return true;
-        const pollutant = I.POLLUTANT_LABELS[I.normPol(d.critical)] || d.critical;
+        const pollutant = I.pollutantFullLabel(d.critical);
         return `${d.tanggal} ${d.date ? I.dateLabel(d.date) : ''} ${d.kode_stasiun} ${d.nama_stasiun} ${d.kategori} ${pollutant} ${d.critical}`
           .toLowerCase()
           .includes(I.state.search);
@@ -89,6 +91,9 @@
       .data(page, d => d?.tanggal)
       .join('tr')
       .html(d => {
+        const criticalCode = I.normPol(d.critical);
+        const criticalLabel = I.POLLUTANT_LABELS[criticalCode] || 'Tidak diketahui';
+        const criticalDescription = I.pollutantDescription(criticalCode);
         const cls = d.kategori === 'BAIK'
           ? 'pill-baik'
           : d.kategori === 'SEDANG'
@@ -99,12 +104,12 @@
                 ? 'pill-bahaya'
                 : 'pill-sangat';
 
-        return `<td>${d.date ? I.dateLabel(d.date) : I.escapeHtml(d.tanggal)}</td><td>${I.escapeHtml(d.kode_stasiun)} · ${I.escapeHtml(d.nama_stasiun || '')}</td><td>${d.jenis_hari === 'Weekend' ? 'Akhir pekan' : 'Hari kerja'}</td><td>${I.escapeHtml(d.musim)}</td><td>${Number.isFinite(d.max) ? I.fmt2.format(d.max) : '—'}</td><td>${I.escapeHtml(I.POLLUTANT_LABELS[I.normPol(d.critical)] || d.critical)}</td><td><span class="category-pill ${cls}">${I.escapeHtml(d.kategori)}</span></td><td>${Number.isFinite(d.jumlah_parameter_terukur) ? `${I.fmt0.format(d.jumlah_parameter_terukur)} dari 6` : '—'}</td><td>${d.is_valid_kpi === 1 ? '<span class="category-pill pill-baik">Ya</span>' : '<span class="category-pill pill-tidak">Tidak</span>'}</td>`;
+        return `<td>${d.date ? I.dateLabel(d.date) : I.escapeHtml(d.tanggal)}</td><td>${I.escapeHtml(d.kode_stasiun)} — ${I.escapeHtml(d.nama_stasiun || '')}</td><td>${d.jenis_hari === 'Weekend' ? 'Akhir pekan' : 'Hari kerja'}</td><td>${I.escapeHtml(d.musim)}</td><td>${Number.isFinite(d.max) ? I.fmt2.format(d.max) : '—'}</td><td><span class="pollutant-cell"><strong>${I.escapeHtml(criticalLabel)}</strong>${criticalDescription ? `<small>(${I.escapeHtml(criticalDescription)})</small>` : ''}</span></td><td><span class="category-pill ${cls}">${I.escapeHtml(d.kategori)}</span></td><td>${Number.isFinite(d.jumlah_parameter_terukur) ? `${I.fmt0.format(d.jumlah_parameter_terukur)} dari 6` : '—'}</td><td>${d.is_valid_kpi === 1 ? '<span class="category-pill pill-baik">Ya</span>' : '<span class="category-pill pill-tidak">Tidak</span>'}</td>`;
       });
 
     document.getElementById('table-caption').textContent = I.state.month === 'all'
-      ? 'Catatan terbaru sesuai pilihan data.'
-      : `Catatan untuk ${I.monthLabel(I.state.month)}.`;
+      ? 'Urut dari tanggal terbaru.'
+      : I.monthLabel(I.state.month);
     document.getElementById('table-count').textContent = `${I.fmt0.format(filtered.length)} catatan`;
     document.getElementById('table-page').textContent = `${I.state.tablePage + 1} / ${totalPages}`;
     document.getElementById('table-prev').disabled = I.state.tablePage === 0;

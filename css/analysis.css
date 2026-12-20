@@ -10,3 +10,78 @@
 .sankey-wrap {
   min-height: 310px;
 }
+
+.station-key,
+.sankey-foot {
+  display: block;
+  line-height: 1.55;
+}
+
+.station-key {
+  margin: 0 0 4px;
+}
+
+.sankey-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sankey-node {
+  cursor: pointer;
+}
+
+.sankey-node:focus {
+  stroke: none;
+}
+
+.sankey-node:focus-visible {
+  outline: 2px solid var(--blue-dark);
+  outline-offset: 3px;
+}
+
+.sankey-node.is-dimmed {
+  opacity: 0.28;
+}
+
+.sankey-link {
+  transition: stroke-opacity 0.16s ease;
+  pointer-events: none;
+}
+
+.sankey-link-hit {
+  pointer-events: stroke;
+}
+
+.sankey-link-hit.is-dimmed {
+  pointer-events: none;
+}
+
+.sankey-link:focus-visible {
+  outline: none;
+  filter: brightness(0.75);
+}
+
+.sankey-hit-area {
+  fill: transparent;
+  stroke: transparent;
+  stroke-width: 8px;
+  pointer-events: all;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sankey-link {
+    transition: none;
+  }
+}
+
+@media (max-width: 520px) {
+  .sankey-card .card-heading {
+    display: block;
+  }
+
+  .sankey-actions {
+    justify-content: space-between;
+    margin-top: 10px;
+  }
+}

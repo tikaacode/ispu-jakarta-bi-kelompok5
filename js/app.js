@@ -4,6 +4,7 @@
   const I = window.ISPU;
 
   function render() {
+    I.state.sankeySelection = null;
     const rows = I.filteredRows(true);
     const valid = I.validRows(rows);
     I.updateFilterInfo(rows, valid);
@@ -32,6 +33,14 @@
   I.onThemeChange = () => {
     if (I.store.daily.length) render();
   };
+
+  let resizeTimer;
+  window.addEventListener('resize', () => {
+    window.clearTimeout(resizeTimer);
+    resizeTimer = window.setTimeout(() => {
+      if (I.store.daily.length) render();
+    }, 140);
+  });
 
   async function boot() {
     window.ISPUTheme.initTheme();
