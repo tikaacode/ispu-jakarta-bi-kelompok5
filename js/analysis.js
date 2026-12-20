@@ -2,14 +2,6 @@
   'use strict';
 
   const I = window.ISPU;
-  const POLLUTANT_COLORS = {
-    PM25: '#3c78a8',
-    PM10: '#72a6c8',
-    SO2: '#8c6bb1',
-    CO: '#d28a43',
-    O3: '#4d9b83',
-    NO2: '#b56576'
-  };
 
   function renderWeekday(rows) {
     if (!rows.length) {
@@ -160,380 +152,226 @@
     insight.innerHTML = `${statements.join(' ')} Data menunjukkan pola, bukan sebab-akibat.`;
   }
 
-  function renderSankey(rows) {
-    const clearButton = document.getElementById('sankey-clear');
-    if (!rows.length) {
-      I.state.sankeySelection = null;
+  const HEATMAP_STATIONS = ['DKI1', 'DKI2', 'DKI3', 'DKI4', 'DKI5'];
+  const HEATMAP_POLLUTANTS = ['PM25', 'PM10', 'SO2', 'CO', 'O3', 'NO2'];
+  const HEATMAP_CATEGORIES = [
+    { value: 'all', label: 'Semua kategori' },
+    { value: 'BAIK', label: 'Baik' },
+    { value: 'SEDANG', label: 'Sedang' },
+    { value: 'TIDAK SEHAT', label: 'Tidak Sehat' },
+    { value: 'SANGAT TIDAK SEHAT', label: 'Sangat Tidak Sehat' }
+  ];
+
+  function renderHeatmap(rows) {
+    const categoryButtons = d3.select('#heatmap-categories')
+      .selectAll('button')
+      .data(HEATMAP_CATEGORIES, d => d.value)
+      .join('button')
+      .attr('class', 'heatmap-tab')
+      .attr('type', 'button')
+      .attr('aria-pressed', d => String(I.state.category === d.value))
+      .text(d => d.label)
+      .on('click', (event, d) => {
+        I.state.category = d.value;
+        I.state.heatmapSelection = null;
+        I.state.tablePage = 0;
+        I.render();
+      });
+
+    categoryButtons.classed('is-active', d => I.state.category === d.value);
+
+    const clearButton = document.getElementById('heatmap-clear');
+    const selected = I.state.heatmapSelection;
+    if (clearButton) {
+      clearButton.hidden = !selected;
+      clearButton.onclick = () => {
+        I.state.heatmapSelection = null;
+        I.renderHeatmap(I.filteredValid());
+      };
+    }
+
+    const stationInfo = new Map(HEATMAP_STATIONS.map(code => {
+      const row = I.store.daily.find(d => d.kode_stasiun === code);
+      return [code, row ? {
+        name: row.nama_stasiun || code,
+        city: row.kota_administrasi || ''
+      } : { name: code, city: '' }];
+    }));
+    const pollutantSet = new Set(HEATMAP_POLLUTANTS);
+    const eligibleRows = rows.filter(d =>
+      HEATMAP_STATIONS.includes(d.kode_stasiun)
+      && pollutantSet.has(I.pollutantCode(d.critical))
+    );
+    const countKey = (station, pollutant) => `${station}|${pollutant}`;
+    const counts = new Map();
+    eligibleRows.forEach(d => {
+      const key = countKey(d.kode_stasiun, I.pollutantCode(d.critical));
+      counts.set(key, (counts.get(key) || 0) + 1);
+    });
+
+    const timeAndCategoryRows = I.store.daily.filter(d => {
+      if (I.state.year !== 'all' && String(d.tahun) !== I.state.year) return false;
+      if (I.state.season !== 'all' && d.musim !== I.state.season) return false;
+      if (I.state.day !== 'all' && d.jenis_hari !== I.state.day) return false;
+      if (I.state.month !== 'all' && d.tahun_bulan !== I.state.month) return false;
+      if (I.state.category !== 'all' && d.kategori !== I.state.category) return false;
+      return true;
+    });
+    const denominator = I.validRows(timeAndCategoryRows).filter(d =>
+      HEATMAP_STATIONS.includes(d.kode_stasiun)
+      && pollutantSet.has(I.pollutantCode(d.critical))
+    ).length;
+
+    if (!eligibleRows.length) {
+      I.state.heatmapSelection = null;
       if (clearButton) clearButton.hidden = true;
-      I.empty('#sankey-chart');
+      I.empty('#heatmap-chart', 'Tidak ada catatan yang cocok untuk kategori dan filter aktif.');
       return;
     }
 
-    const usePrepared = I.state.year === 'all' && I.state.station === 'all' && I.state.season === 'all'
-      && I.state.day === 'all' && I.state.month === 'all' && I.state.pollutant === 'all'
-      && I.state.category === 'all' && I.store.sankeyData?.nodes?.length;
-
-    let nodes;
-    let allLinks;
-
-    if (usePrepared) {
-      const byId = new Map(I.store.sankeyData.nodes.map(n => [n.id, n]));
-      nodes = {
-        station: I.store.sankeyData.nodes.filter(n => n.layer === 'stasiun').map(n => n.name),
-        pollutant: I.store.sankeyData.nodes.filter(n => n.layer === 'polutan').map(n => n.name),
-        category: I.store.sankeyData.nodes.filter(n => n.layer === 'kategori').map(n => n.name)
-      };
-      allLinks = I.store.sankeyData.links.map(l => {
-        const source = byId.get(l.source);
-        const target = byId.get(l.target);
-        return { source: source.name, target: target.name, value: l.value, layer: source.layer === 'stasiun' ? 0 : 1 };
-      });
-    } else {
-      const links1 = d3.rollups(rows, v => v.length, d => d.kode_stasiun, d => I.normPol(d.critical));
-      const links2 = d3.rollups(rows, v => v.length, d => I.normPol(d.critical), d => d.kategori);
-      nodes = {
-        station: [...new Set(rows.map(d => d.kode_stasiun))].sort(),
-        pollutant: [...new Set(rows.map(d => I.normPol(d.critical)))].sort(),
-        category: [...new Set(rows.map(d => d.kategori))].sort((a, b) => I.categoryOrder(a) - I.categoryOrder(b))
-      };
-      allLinks = [];
-      links1.forEach(([s, ps]) => ps.forEach(([p, v]) => allLinks.push({ source: s, target: p, value: v, layer: 0 })));
-      links2.forEach(([p, cs]) => cs.forEach(([c, v]) => allLinks.push({ source: p, target: c, value: v, layer: 1 })));
+    const selectedValue = selected && counts.get(countKey(selected.station, selected.pollutant)) || 0;
+    if (selected && (selected.category !== I.state.category || !selectedValue)) {
+      I.state.heatmapSelection = null;
     }
 
-    const labelColor = I.cssVar('--chart-label', '#5c748c');
-    const headerColor = I.cssVar('--chart-muted', '#93a3b3');
-    const { svg, w, h } = I.svgRoot('#sankey-chart', 300);
-    const compactLayout = w < 520;
-    const left = compactLayout ? 42 : Math.min(86, w * 0.25);
-    const right = compactLayout ? 56 : Math.min(136, Math.max(72, w * 0.28));
-    const top = 26;
-    const bottom = 20;
-    const nodeW = 13;
-    const layerX = compactLayout
-      ? [left, w * 0.43, w - right - nodeW]
-      : [left, w / 2 - nodeW / 2, w - right - nodeW];
+    const { svg, w: availableWidth } = I.svgRoot('#heatmap-chart', 300);
+    const compact = availableWidth < 600;
+    const width = compact ? 560 : availableWidth;
+    const height = compact ? 326 : Math.max(300, Math.min(360, width * 0.36));
+    svg.attr('viewBox', `0 0 ${width} ${height}`)
+      .attr('width', width)
+      .attr('height', height);
 
-    const nodeKey = (layer, name) => `${layer}:${name}`;
-    const counts = new Map();
-    nodes.station.forEach(n => {
-      counts.set(nodeKey(0, n), d3.sum(allLinks.filter(l => l.layer === 0 && l.source === n), l => l.value));
-    });
-    nodes.pollutant.forEach(n => {
-      counts.set(nodeKey(1, n), d3.sum(allLinks.filter(l => l.layer === 1 && l.source === n), l => l.value));
-    });
-    nodes.category.forEach(n => {
-      counts.set(nodeKey(2, n), d3.sum(allLinks.filter(l => l.layer === 1 && l.target === n), l => l.value));
-    });
-    const nodeTotal = (layer, name) => counts.get(nodeKey(layer, name)) || 0;
-    nodes.station.sort((a, b) => nodeTotal(0, b) - nodeTotal(0, a) || a.localeCompare(b));
-    nodes.pollutant.sort((a, b) => nodeTotal(1, b) - nodeTotal(1, a) || a.localeCompare(b));
-    nodes.category.sort((a, b) => nodeTotal(2, b) - nodeTotal(2, a) || I.categoryOrder(a) - I.categoryOrder(b));
-
-    const totalSpace = h - top - bottom;
-    const maxNodes = Math.max(nodes.station.length, nodes.pollutant.length, nodes.category.length);
-    const maxLayerTotal = Math.max(
-      ...[
-        [0, nodes.station],
-        [1, nodes.pollutant],
-        [2, nodes.category]
-      ].map(([layer, items]) => d3.sum(items, n => nodeTotal(layer, n)))
-    );
-    const scale = Math.max(0, totalSpace - 7 * (maxNodes - 1)) / Math.max(maxLayerTotal, 1);
-
-    const pos = {};
-    [nodes.station, nodes.pollutant, nodes.category].forEach((arr, layer) => {
-      const totalH = d3.sum(arr, n => Math.max(2, nodeTotal(layer, n) * scale));
-      const gap = arr.length > 1 ? Math.max(3, (totalSpace - totalH) / (arr.length - 1)) : 0;
-      let y = top + Math.max(0, (totalSpace - (totalH + gap * (arr.length - 1))) / 2);
-      arr.forEach(n => {
-        const height = Math.max(2, nodeTotal(layer, n) * scale);
-        pos[`${layer}:${n}`] = { x: layerX[layer], y, h: height, name: n, layer };
-        y += height + gap;
-      });
-    });
-
-    const linkWidth = link => Math.max(0.7, link.value * scale);
-    const sourceOffsets = new Map();
-    const targetOffsets = new Map();
-    const outgoingCursors = new Map();
-    const incomingCursors = new Map();
-    allLinks.slice().sort((a, b) => {
-      const sourceY = pos[nodeKey(a.layer, a.source)].y - pos[nodeKey(b.layer, b.source)].y;
-      return a.layer - b.layer || sourceY
-        || pos[nodeKey(a.layer + 1, a.target)].y - pos[nodeKey(b.layer + 1, b.target)].y
-        || b.value - a.value;
-    }).forEach(link => {
-      const key = nodeKey(link.layer, link.source);
-      sourceOffsets.set(link, outgoingCursors.get(key) || 0);
-      outgoingCursors.set(key, (outgoingCursors.get(key) || 0) + linkWidth(link));
-    });
-    allLinks.slice().sort((a, b) => {
-      const targetY = pos[nodeKey(a.layer + 1, a.target)].y - pos[nodeKey(b.layer + 1, b.target)].y;
-      return a.layer - b.layer || targetY
-        || pos[nodeKey(a.layer, a.source)].y - pos[nodeKey(b.layer, b.source)].y
-        || b.value - a.value;
-    }).forEach(link => {
-      const key = nodeKey(link.layer + 1, link.target);
-      targetOffsets.set(link, incomingCursors.get(key) || 0);
-      incomingCursors.set(key, (incomingCursors.get(key) || 0) + linkWidth(link));
-    });
-
-    const g = svg.append('g');
-    const nodeLabels = [[], [], []];
-    const linkElements = [];
-    const nodeElements = [];
-    const stationInfo = new Map();
-    const categoriesByStationPollutant = new Map();
-    const stationsByPollutantCategory = new Map();
-    rows.forEach(row => {
-      if (!stationInfo.has(row.kode_stasiun)) stationInfo.set(row.kode_stasiun, row);
-      const pollutant = I.normPol(row.critical);
-      const stationPollutantKey = `${row.kode_stasiun}|${pollutant}`;
-      const categoryCounts = categoriesByStationPollutant.get(stationPollutantKey) || new Map();
-      categoryCounts.set(row.kategori, (categoryCounts.get(row.kategori) || 0) + 1);
-      categoriesByStationPollutant.set(stationPollutantKey, categoryCounts);
-
-      const pollutantCategoryKey = `${pollutant}|${row.kategori}`;
-      const stationCodes = stationsByPollutantCategory.get(pollutantCategoryKey) || new Set();
-      stationCodes.add(row.kode_stasiun);
-      stationsByPollutantCategory.set(pollutantCategoryKey, stationCodes);
-    });
-    const stationLabel = code => {
-      const station = stationInfo.get(code);
-      return station
-        ? `${code} — ${station.nama_stasiun || code} (${station.kota_administrasi || 'wilayah tidak diketahui'})`
-        : code;
+    const margin = { top: 40, right: 16, bottom: 24, left: 170 };
+    const x = d3.scaleBand()
+      .domain(HEATMAP_POLLUTANTS)
+      .range([margin.left, width - margin.right])
+      .paddingInner(0.08);
+    const y = d3.scaleBand()
+      .domain(HEATMAP_STATIONS)
+      .range([margin.top, height - margin.bottom])
+      .paddingInner(0.12);
+    const maxCount = d3.max(eligibleRows, d => counts.get(countKey(d.kode_stasiun, I.pollutantCode(d.critical)))) || 0;
+    const darkMode = window.ISPUTheme.currentScheme() === 'dark';
+    const color = d3.scaleSequential(
+      darkMode ? d3.interpolateRgb('#192638', '#397fb6') : d3.interpolateBlues
+    ).domain([0, Math.max(1, maxCount)]);
+    const emptyColor = I.cssVar('--surface-subtle', '#edf3f8');
+    const cellBorder = I.cssVar('--surface', '#ffffff');
+    const cells = HEATMAP_STATIONS.flatMap(station => HEATMAP_POLLUTANTS.map(pollutant => ({
+      station,
+      pollutant,
+      category: I.state.category,
+      value: counts.get(countKey(station, pollutant)) || 0
+    })));
+    const categoryName = HEATMAP_CATEGORIES.find(d => d.value === I.state.category)?.label || I.state.category;
+    const denominatorText = I.state.category === 'all'
+      ? 'catatan valid pada semua kategori dan filter waktu aktif'
+      : `catatan valid kategori ${categoryName} pada filter waktu aktif`;
+    const stationLabel = station => {
+      const info = stationInfo.get(station);
+      return `${station} — ${info.name}${info.city ? ` (${info.city})` : ''}`;
+    };
+    const percentLabel = value => denominator
+      ? `${I.fmtPct(I.pct(value, denominator))} dari ${I.fmt0.format(denominator)} ${denominatorText} (semua stasiun dan polutan)`
+      : 'Tidak tersedia karena tidak ada pembagi yang sesuai.';
+    const tooltip = cell => {
+      const lines = [
+        `<strong>Stasiun:</strong> ${I.escapeHtml(stationLabel(cell.station))}`,
+        `<strong>Polutan kritis:</strong> ${I.escapeHtml(I.pollutantFullLabel(cell.pollutant))}`,
+        `<strong>Kategori:</strong> ${I.escapeHtml(categoryName)}`,
+        `<strong>Jumlah:</strong> ${cell.value ? `${I.fmt0.format(cell.value)} hari` : 'Tidak ada catatan'}`
+      ];
+      lines.push(`<strong>Proporsi:</strong> ${I.escapeHtml(percentLabel(cell.value))}`);
+      return lines.join('<br>');
     };
 
-    allLinks.forEach(l => {
-      const s = pos[nodeKey(l.layer, l.source)];
-      const t = pos[nodeKey(l.layer + 1, l.target)];
-      if (!s || !t) return;
-      const width = linkWidth(l);
-      const sy = s.y + sourceOffsets.get(l) + width / 2;
-      const ty = t.y + targetOffsets.get(l) + width / 2;
-      const sx = s.x + nodeW;
-      const tx = t.x;
-      const curve = (tx - sx) * 0.48;
-      const pollutant = l.layer === 0 ? l.target : l.source;
-      const categoryCounts = l.layer === 0
-        ? [...(categoriesByStationPollutant.get(`${l.source}|${pollutant}`) || new Map())]
-            .sort((a, b) => b[1] - a[1])
-            .map(([category, count]) => `${category} (${I.fmt0.format(count)} hari)`)
-            .join(', ')
-        : l.target;
-      const stationCodes = l.layer === 0
-        ? [l.source]
-        : [...(stationsByPollutantCategory.get(`${pollutant}|${l.target}`) || new Set())].sort();
-      const denominator = nodeTotal(l.layer, l.source);
-      const share = denominator
-        ? `${I.fmtPct(I.pct(l.value, denominator))} dari ${I.fmt0.format(denominator)} hari pada ${l.layer === 0 ? 'stasiun' : 'polutan'} ini`
-        : '';
-      const tooltip = `<strong>Stasiun:</strong> ${I.escapeHtml(stationCodes.map(stationLabel).join(', ') || 'Tidak diketahui')}<br><strong>Polutan:</strong> ${I.escapeHtml(I.pollutantFullLabel(pollutant))}<br><strong>Kategori:</strong> ${I.escapeHtml(categoryCounts || 'Tidak dirinci')}<br><strong>Jumlah:</strong> ${I.fmt0.format(l.value)} hari${share ? `<br><strong>Proporsi:</strong> ${I.escapeHtml(share)}` : ''}`;
+    svg.append('text')
+      .attr('class', 'heatmap-axis-title')
+      .attr('x', margin.left)
+      .attr('y', 14)
+      .attr('fill', I.cssVar('--chart-muted', '#93a3b3'))
+      .text('POLUTAN KRITIS');
 
-      const pathData = `M${sx},${sy} C${sx + curve},${sy} ${tx - curve},${ty} ${tx},${ty}`;
-      const linkColor = l.layer === 1 ? I.categoryColor(l.target) : (POLLUTANT_COLORS[pollutant] || '#8eb8d8');
-      const hit = g.append('path')
-        .datum(l)
-        .attr('d', pathData)
-        .attr('fill', 'none')
-        .attr('stroke', linkColor)
-        .attr('stroke-opacity', 0)
-        .attr('stroke-width', Math.max(8, Math.min(12, width)))
-        .attr('class', 'sankey-link-hit')
-        .on('mouseenter', event => I.showTooltip(event, tooltip))
-        .on('mousemove', I.moveTooltip)
-        .on('mouseleave', I.hideTooltip);
-      const path = g.append('path')
-        .datum(l)
-        .attr('d', pathData)
-        .attr('fill', 'none')
-        .attr('stroke', linkColor)
-        .attr('stroke-opacity', 0.34)
-        .attr('stroke-width', width)
-        .attr('stroke-linecap', 'butt')
-        .attr('class', 'sankey-link')
-        .attr('pointer-events', 'none');
-      linkElements.push({ path, hit, link: l });
-    });
+    svg.selectAll('.heatmap-column-label')
+      .data(HEATMAP_POLLUTANTS)
+      .join('text')
+      .attr('class', 'heatmap-column-label')
+      .attr('x', d => x(d) + x.bandwidth() / 2)
+      .attr('y', 31)
+      .attr('text-anchor', 'middle')
+      .text(d => I.POLLUTANT_LABELS[d] || d)
+      .append('title')
+      .text(d => I.pollutantFullLabel(d));
 
-    Object.values(pos).forEach(n => {
-      const displayName = n.layer === 1 ? I.POLLUTANT_LABELS[n.name] || n.name : n.name;
-      const count = nodeTotal(n.layer, n.name);
-      const percent = I.fmtPct(I.pct(count, rows.length));
-      const fullName = n.layer === 0
-        ? stationLabel(n.name)
-        : n.layer === 1
-          ? I.pollutantFullLabel(n.name)
-          : n.name;
-      const tooltip = `<strong>${I.escapeHtml(fullName)}</strong><br>${I.fmt0.format(count)} hari (${percent} dari ${I.fmt0.format(rows.length)} catatan terpilih)`;
-      const nodeKeyValue = nodeKey(n.layer, n.name);
-      const node = g.append('g')
-        .datum(n)
-        .attr('class', 'chart-mark sankey-node')
-        .attr('tabindex', 0)
-        .attr('role', 'button')
-        .attr('aria-label', `Sorot alur ${fullName}, ${I.fmt0.format(count)} hari`)
-        .attr('aria-pressed', 'false')
-        .on('click', () => {
-          const current = I.state.sankeySelection;
-          I.state.sankeySelection = current && nodeKey(current.layer, current.name) === nodeKeyValue
-            ? null
-            : { layer: n.layer, name: n.name };
-          applyHighlight();
-          I.showToast(I.state.sankeySelection ? `Alur ${displayName} disorot` : 'Sorotan alur dihapus');
-        })
-        .on('mouseenter', event => I.showTooltip(event, tooltip))
-        .on('mousemove', I.moveTooltip)
-        .on('mouseleave', I.hideTooltip);
-      I.bindKeyboardActivation(node, d => `Sorot alur ${fullName}, ${I.fmt0.format(count)} hari`, () => {
-        const current = I.state.sankeySelection;
-        I.state.sankeySelection = current && nodeKey(current.layer, current.name) === nodeKeyValue
-          ? null
-          : { layer: n.layer, name: n.name };
-        applyHighlight();
+    const rowLabels = svg.selectAll('.heatmap-row-label')
+      .data(HEATMAP_STATIONS)
+      .join('text')
+      .attr('class', 'heatmap-row-label')
+      .attr('x', margin.left - 10)
+      .attr('y', d => y(d) + y.bandwidth() / 2)
+      .attr('text-anchor', 'end')
+      .attr('dominant-baseline', 'middle')
+      .text(d => `${d} — ${stationInfo.get(d).name}`);
+
+    const selectedCell = I.state.heatmapSelection;
+    const cellGroups = svg.selectAll('.heatmap-cell')
+      .data(cells, d => countKey(d.station, d.pollutant))
+      .join('g')
+      .attr('class', d => `heatmap-cell${d.value ? '' : ' is-empty'}${selectedCell && selectedCell.station === d.station && selectedCell.pollutant === d.pollutant ? ' is-selected' : ''}${selectedCell && (selectedCell.station !== d.station || selectedCell.pollutant !== d.pollutant) ? ' is-dimmed' : ''}`)
+      .attr('data-station', d => d.station)
+      .attr('data-pollutant', d => d.pollutant)
+      .attr('data-category', d => d.category)
+      .attr('data-count', d => d.value)
+      .attr('transform', d => `translate(${x(d.pollutant)},${y(d.station)})`)
+      .attr('tabindex', d => d.value ? 0 : null)
+      .attr('role', d => d.value ? 'button' : 'img')
+      .attr('aria-pressed', d => d.value
+        ? String(Boolean(selectedCell && selectedCell.station === d.station && selectedCell.pollutant === d.pollutant))
+        : null)
+      .attr('aria-label', d => `${stationLabel(d.station)}; ${I.pollutantFullLabel(d.pollutant)}; ${categoryName}; ${d.value ? `${I.fmt0.format(d.value)} hari, ${percentLabel(d.value)}` : 'tidak ada catatan yang cocok'}`)
+      .on('mouseenter', (event, d) => I.showTooltip(event, tooltip(d)))
+      .on('mousemove', I.moveTooltip)
+      .on('mouseleave', I.hideTooltip)
+      .on('click', (event, d) => {
+        if (!d.value) return;
+        I.state.station = d.station;
+        I.state.pollutant = d.pollutant;
+        if (d.category !== 'all') I.state.category = d.category;
+        I.state.heatmapSelection = { station: d.station, pollutant: d.pollutant, category: I.state.category };
+        I.state.month = 'all';
+        I.state.tablePage = 0;
+        I.render();
+        document.getElementById('filter-station').value = d.station;
+        I.showToast(`Pilihan diterapkan: ${d.station}, ${I.POLLUTANT_LABELS[d.pollutant]}, ${categoryName}.`);
       });
 
-      const hitHeight = Math.max(16, n.h);
-      node.append('rect')
-        .attr('class', 'sankey-hit-area')
-        .attr('x', n.x - 4)
-        .attr('y', n.y + n.h / 2 - hitHeight / 2)
-        .attr('width', nodeW + 8)
-        .attr('height', hitHeight);
-      node.append('rect')
-        .attr('x', n.x)
-        .attr('y', n.y)
-        .attr('width', nodeW)
-        .attr('height', n.h)
-        .attr('rx', 3)
-        .attr('fill', n.layer === 2 ? I.categoryColor(n.name) : n.layer === 1 ? (POLLUTANT_COLORS[n.name] || '#77a9ce') : '#3d83ba')
-        .attr('pointer-events', 'none');
+    I.bindKeyboardActivation(
+      cellGroups.filter(d => d.value),
+      d => `${stationLabel(d.station)}; ${I.pollutantFullLabel(d.pollutant)}; ${categoryName}; ${I.fmt0.format(d.value)} hari`,
+      (event, d) => cellGroups.filter(cell => cell.station === d.station && cell.pollutant === d.pollutant).dispatch('click')
+    );
 
-      const labelX = n.layer === 0
-        ? n.x - 8
-        : n.layer === 2 && !compactLayout
-          ? n.x - 8
-          : n.x + nodeW + 8;
-      const labelAnchor = n.layer === 0 || (n.layer === 2 && !compactLayout) ? 'end' : 'start';
-      const labelLines = n.layer === 2 && w < 360
-        ? ({ 'SANGAT TIDAK SEHAT': ['SANGAT', 'TIDAK', 'SEHAT'], 'TIDAK SEHAT': ['TIDAK', 'SEHAT'] }[n.name] || [n.name])
-        : [displayName];
-      const label = node.append('text')
-        .attr('class', 'sankey-node-label')
-        .attr('data-layer', n.layer)
-        .attr('x', labelX)
-        .attr('y', n.y + n.h / 2 + 4 - (labelLines.length - 1) * 5)
-        .attr('text-anchor', labelAnchor)
-        .attr('font-size', w < 360 ? 11 : 12)
-        .attr('font-weight', 600)
-        .attr('fill', labelColor)
-        .attr('pointer-events', 'auto');
-      if (labelLines.length > 1) {
-        label.selectAll('tspan')
-          .data(labelLines)
-          .join('tspan')
-          .attr('x', labelX)
-          .attr('dy', (d, i) => (i === 0 ? 0 : 11))
-          .text(d => d);
-      } else {
-        label.text(displayName);
-      }
-      nodeLabels[n.layer].push(label.node());
-      nodeElements.push({ element: node, data: n });
-    });
+    cellGroups.append('rect')
+      .attr('width', x.bandwidth())
+      .attr('height', y.bandwidth())
+      .attr('rx', 4)
+      .attr('fill', d => d.value ? color(d.value) : emptyColor)
+      .attr('stroke', d => selectedCell && selectedCell.station === d.station && selectedCell.pollutant === d.pollutant
+        ? I.cssVar('--blue-dark', '#245f94')
+        : cellBorder)
+      .attr('stroke-width', d => selectedCell && selectedCell.station === d.station && selectedCell.pollutant === d.pollutant ? 3 : 1.5);
 
-    nodeLabels.forEach(labels => {
-      labels.sort((a, b) => a.getBBox().y - b.getBBox().y);
-      let previousBottom = top;
-      labels.forEach(label => {
-        let box = label.getBBox();
-        const shift = Math.max(0, previousBottom + 5 - box.y);
-        if (shift) {
-          label.setAttribute('y', Number(label.getAttribute('y')) + shift);
-          box = label.getBBox();
-        }
-        previousBottom = box.y + box.height;
-      });
-      const shiftUp = Math.max(0, previousBottom - (h - bottom));
-      if (shiftUp) {
-        labels.forEach(label => {
-          label.setAttribute('y', Number(label.getAttribute('y')) - shiftUp);
-        });
-      }
-    });
-
-    const layerLabels = ['Stasiun', 'Polutan kritis', 'Kategori'];
-    layerLabels.forEach((label, i) => {
-      svg.append('text')
-        .attr('x', layerX[i] + nodeW / 2)
-        .attr('y', 11)
-        .attr('font-size', 11)
-        .attr('font-weight', 700)
-        .attr('fill', headerColor)
-        .attr('text-anchor', 'middle')
-        .text(label.toUpperCase());
-    });
-
-    function applyHighlight() {
-      let selected = I.state.sankeySelection;
-      if (selected && !pos[nodeKey(selected.layer, selected.name)]) {
-        I.state.sankeySelection = null;
-        selected = null;
-      }
-      const selectedKey = selected ? nodeKey(selected.layer, selected.name) : null;
-      const relatedNodes = new Set(selectedKey ? [selectedKey] : []);
-      const linkedPollutants = new Set();
-      if (selectedKey) {
-        allLinks.forEach(link => {
-          const sourceKey = nodeKey(link.layer, link.source);
-          const targetKey = nodeKey(link.layer + 1, link.target);
-          if (sourceKey === selectedKey) {
-            relatedNodes.add(targetKey);
-            if (link.layer === 0) linkedPollutants.add(link.target);
-          }
-          if (targetKey === selectedKey) {
-            relatedNodes.add(sourceKey);
-            if (link.layer === 1) linkedPollutants.add(link.source);
-          }
-        });
-        if (selected.layer === 0) {
-          allLinks.filter(link => link.layer === 1 && linkedPollutants.has(link.source))
-            .forEach(link => relatedNodes.add(nodeKey(2, link.target)));
-        } else if (selected.layer === 2) {
-          allLinks.filter(link => link.layer === 0 && linkedPollutants.has(link.target))
-            .forEach(link => relatedNodes.add(nodeKey(0, link.source)));
-        }
-      }
-      linkElements.forEach(({ path, hit, link }) => {
-        const related = !selectedKey
-          || nodeKey(link.layer, link.source) === selectedKey
-          || nodeKey(link.layer + 1, link.target) === selectedKey
-          || (selected?.layer === 0 && link.layer === 1 && linkedPollutants.has(link.source))
-          || (selected?.layer === 2 && link.layer === 0 && linkedPollutants.has(link.target));
-        path
-          .classed('is-dimmed', !related)
-          .attr('stroke-opacity', related ? (selectedKey ? 0.92 : 0.34) : 0.035);
-        hit.classed('is-dimmed', !related);
-      });
-      nodeElements.forEach(({ element, data }) => {
-        const key = nodeKey(data.layer, data.name);
-        element
-          .classed('is-dimmed', Boolean(selectedKey) && !relatedNodes.has(key))
-          .attr('aria-pressed', String(key === selectedKey));
-      });
-      if (clearButton) {
-        clearButton.hidden = !selectedKey;
-        clearButton.onclick = () => {
-          I.state.sankeySelection = null;
-          applyHighlight();
-        };
-      }
-    }
-
-    applyHighlight();
+    cellGroups.append('text')
+      .attr('x', x.bandwidth() / 2)
+      .attr('y', y.bandwidth() / 2)
+      .attr('dominant-baseline', 'middle')
+      .attr('text-anchor', 'middle')
+      .attr('fill', d => d.value && d.value >= maxCount * 0.58
+        ? (darkMode ? '#f0f6fc' : '#fff')
+        : I.cssVar('--ink-strong', '#213c59'))
+      .text(d => d.value ? I.fmt0.format(d.value) : '—');
   }
 
-  Object.assign(I, { renderWeekday, renderSeason, renderStations, renderPollutants, renderAnalysisInsight, renderSankey });
+  Object.assign(I, { renderWeekday, renderSeason, renderStations, renderPollutants, renderAnalysisInsight, renderHeatmap });
 })();

@@ -5,8 +5,7 @@
     daily: 'data/dashboard/ispu_harian.csv',
     monthly: 'data/dashboard/agg_bulanan.csv',
     summary: 'data/dashboard/kpi_ringkasan.json',
-    quality: 'data/dashboard/data_quality.json',
-    sankey: 'data/dashboard/sankey_stasiun_polutan_kategori.json'
+    quality: 'data/dashboard/data_quality.json'
   };
 
   const COLORS = {
@@ -85,7 +84,7 @@
     month: 'all',
     pollutant: 'all',
     category: 'all',
-    sankeySelection: null,
+    heatmapSelection: null,
     search: '',
     tablePage: 0
   };
@@ -94,7 +93,6 @@
     daily: [],
     summary: null,
     quality: null,
-    sankeyData: null,
     monthlySource: []
   };
 

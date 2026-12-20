@@ -100,7 +100,22 @@
           <article class="card chart-card"><div class="card-heading"><div><h3>Polutan kritis paling sering tercatat</h3><p>Jumlah hari parameter memiliki indeks tertinggi; bukan emisi atau konsentrasi.</p></div></div><div class="chart-wrap" id="pollutant-chart"></div></article>
         </div>
         <div class="insight-strip analysis-insight" id="analysis-insight"><span class="insight-icon" aria-hidden="true">i</span><div><strong>Temuan utama pada data terpilih</strong><p>Ringkasan perbandingan akan mengikuti pilihan data.</p></div></div>
-        <article class="card chart-card sankey-card"><div class="card-heading"><div><h3>Alur stasiun, polutan, dan kategori</h3><p>Lebar alur menunjukkan jumlah catatan hari. Pilih stasiun, polutan, atau kategori untuk melihat hubungannya.</p></div><div class="sankey-actions"><span class="chart-tag">Hubungan data</span><button class="small-button" id="sankey-clear" type="button" hidden>Hapus sorotan</button></div></div><div class="chart-wrap sankey-wrap" id="sankey-chart"></div><p class="chart-foot sankey-foot">Tiap tahap merangkum pasangan data; alur polutan–kategori mencakup semua stasiun terpilih dan bukan bukti sebab-akibat.</p></article>
+        <article class="card chart-card heatmap-card">
+          <div class="card-heading">
+            <div>
+              <h3>Hari menurut stasiun dan polutan kritis</h3>
+              <p>Pilih kategori untuk membandingkan jumlah hari pada tiap kombinasi.</p>
+            </div>
+            <div class="heatmap-actions">
+              <span class="chart-tag">Jumlah hari</span>
+              <button class="small-button" id="heatmap-clear" type="button" hidden>Hapus sorotan</button>
+            </div>
+          </div>
+          <div class="heatmap-controls" id="heatmap-categories" role="group" aria-label="Pilih kategori kualitas udara"></div>
+          <p class="heatmap-scroll-hint">Geser matriks ke samping untuk melihat semua polutan.</p>
+          <div class="chart-wrap heatmap-wrap" id="heatmap-chart"></div>
+          <p class="chart-foot heatmap-foot">Warna makin pekat berarti jumlah hari lebih banyak. Setiap baris adalah stasiun lokasi puncak ISPU regional pada hari itu, bukan catatan simultan lima stasiun.</p>
+        </article>
       </section>
 
       <section class="page-view" id="page-diagnostic" data-view="diagnostic">

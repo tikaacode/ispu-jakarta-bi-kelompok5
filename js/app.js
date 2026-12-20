@@ -4,7 +4,6 @@
   const I = window.ISPU;
 
   function render() {
-    I.state.sankeySelection = null;
     const rows = I.filteredRows(true);
     const valid = I.validRows(rows);
     I.updateFilterInfo(rows, valid);
@@ -20,7 +19,7 @@
       I.renderStations(valid);
       I.renderPollutants(valid);
       I.renderAnalysisInsight(valid);
-      I.renderSankey(valid);
+      I.renderHeatmap(valid);
     } else if (I.state.page === 'diagnostic') {
       I.renderQuality(valid, rows);
       I.renderCompleteness(valid);
@@ -45,17 +44,15 @@
   async function boot() {
     window.ISPUTheme.initTheme();
     try {
-      const [dailyRaw, summaryData, qualityData, sankeyJson, monthlyRaw] = await Promise.all([
+      const [dailyRaw, summaryData, qualityData, monthlyRaw] = await Promise.all([
         d3.csv(I.DATA.daily),
         d3.json(I.DATA.summary),
         d3.json(I.DATA.quality),
-        d3.json(I.DATA.sankey),
         d3.csv(I.DATA.monthly)
       ]);
       I.store.daily = I.parseDaily(dailyRaw);
       I.store.summary = summaryData;
       I.store.quality = qualityData;
-      I.store.sankeyData = sankeyJson;
       I.store.monthlySource = monthlyRaw.map(d => ({ ...d, avg_max: +d.avg_max, n_hari: +d.n_hari }));
       if (!I.store.daily.length) throw new Error('File ispu_harian.csv tidak berisi data.');
       I.initFilters();

@@ -18,7 +18,7 @@ Jangan membuka file dengan klik ganda (`file://`) karena browser dapat memblokir
 ## Halaman dashboard
 
 - **Ringkasan:** enam KPI, tren bulanan Max ISPU, komposisi kategori, dan ringkasan insight. Grafik tren memakai `agg_bulanan.csv` pada kondisi tanpa filter; ketika filter aktif, tren dihitung kembali dari data harian agar hasilnya mengikuti filter.
-- **Analisis:** perbandingan hari kerja/akhir pekan, musim, stasiun, polutan kritis, dan alur stasiun → polutan → kategori. Perbandingan ISPU memakai rata-rata Max ISPU harian; grafik polutan kritis menghitung jumlah hari, bukan emisi atau konsentrasi. Musim mengikuti klasifikasi bulan pada ETL (hujan: Oktober–Maret; kemarau: April–September), bukan pengukuran curah hujan. Grafik stasiun hanya mencakup catatan saat stasiun tersebut menjadi lokasi puncak ISPU regional.
+- **Analisis:** perbandingan hari kerja/akhir pekan, musim, stasiun, polutan kritis, dan matriks heatmap lima stasiun × enam polutan kritis. Heatmap menghitung catatan valid berdasarkan kategori sumber (`kategori`); warna lebih pekat dan angka sel menunjukkan jumlah hari. Perbandingan ISPU memakai rata-rata Max ISPU harian; grafik polutan kritis menghitung jumlah hari, bukan emisi atau konsentrasi. Musim mengikuti klasifikasi bulan pada ETL (hujan: Oktober–Maret; kemarau: April–September), bukan pengukuran curah hujan. Setiap baris stasiun hanya mencakup catatan saat stasiun tersebut menjadi lokasi puncak ISPU regional.
 - **Detail & kualitas data:** kelengkapan parameter, catatan kualitas data, serta tabel pengamatan harian dengan pencarian dan pagination. Nilai parameter yang ditampilkan adalah indeks ISPU, bukan konsentrasi dalam µg/m³.
 
 ## Interaksi
@@ -26,7 +26,8 @@ Jangan membuka file dengan klik ganda (`file://`) karena browser dapat memblokir
 - Filter global: tahun, stasiun, musim, dan jenis hari.
 - Klik titik pada tren bulanan untuk membuka halaman detail dengan pilihan bulan.
 - Klik batang stasiun atau polutan untuk menerapkan cross-filter.
-- Pilih node stasiun, polutan, atau kategori Sankey untuk menyorot alur terkait; pilih node yang sama atau tekan **Hapus sorotan** untuk membersihkannya. Sorotan ini bersifat lokal pada diagram, bukan filter global. Alur polutan–kategori merangkum pasangan data lintas stasiun pada data terpilih dan tidak menunjukkan sebab-akibat atau satu jalur unik.
+- Pilih kategori pada kontrol heatmap untuk menyaring data dashboard. Klik sel untuk menerapkan stasiun, polutan kritis, dan kategori; **Hapus sorotan** hanya menghilangkan penanda sel, bukan filter aktif.
+- Persentase tooltip heatmap membandingkan jumlah sel dengan catatan valid pada kategori dan filter waktu terpilih, dengan seluruh stasiun dan polutan sebagai pembagi. Sel tanpa catatan ditandai “—”; nilai parameter kosong tidak diubah menjadi nol.
 - Tooltip pada elemen grafik.
 - Reset filter global dan pilihan silang.
 - Tampilan dimulai pada **Mode terang**; toggle **Mode gelap / Mode terang** (`theme.js` + CSS `light-dark()`) menyimpan pilihan terakhir di `localStorage`.

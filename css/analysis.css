@@ -1,87 +1,138 @@
-/* Analysis page: comparison charts & Sankey diagram */
+/* Analysis page: comparisons and heatmap matrix */
 .two-col .chart-card {
   min-height: 282px;
 }
 
-.sankey-card {
-  margin-top: 14px;
-}
-
-.sankey-wrap {
-  min-height: 310px;
-}
-
-.station-key,
-.sankey-foot {
+.station-key {
   display: block;
   line-height: 1.55;
-}
-
-.station-key {
   margin: 0 0 4px;
 }
 
-.sankey-actions {
+.heatmap-card {
+  margin-top: 14px;
+}
+
+.heatmap-actions {
   display: flex;
   align-items: center;
   gap: 8px;
 }
 
-.sankey-node {
+.heatmap-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 4px 0 10px;
+}
+
+.heatmap-tab {
+  min-height: 34px;
+  padding: 6px 11px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--muted);
   cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
 }
 
-.sankey-node:focus {
-  stroke: none;
+.heatmap-tab:hover {
+  border-color: var(--blue);
+  color: var(--blue-dark);
 }
 
-.sankey-node:focus-visible {
+.heatmap-tab.is-active {
+  border-color: var(--blue-dark);
+  background: var(--blue-soft);
+  color: var(--blue-dark);
+}
+
+.heatmap-tab:focus-visible,
+.heatmap-actions button:focus-visible {
   outline: 2px solid var(--blue-dark);
-  outline-offset: 3px;
+  outline-offset: 2px;
 }
 
-.sankey-node.is-dimmed {
-  opacity: 0.28;
+.heatmap-wrap {
+  min-height: 326px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
 }
 
-.sankey-link {
-  transition: stroke-opacity 0.16s ease;
-  pointer-events: none;
+.heatmap-wrap svg {
+  display: block;
 }
 
-.sankey-link-hit {
-  pointer-events: stroke;
+.heatmap-axis-title {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
 }
 
-.sankey-link-hit.is-dimmed {
-  pointer-events: none;
+.heatmap-column-label {
+  fill: var(--chart-label);
+  font-size: 11px;
+  font-weight: 700;
 }
 
-.sankey-link:focus-visible {
+.heatmap-row-label {
+  fill: var(--chart-label);
+  font-size: 11px;
+}
+
+.heatmap-cell {
+  cursor: pointer;
+  transition: opacity 0.14s ease;
+}
+
+.heatmap-cell.is-empty {
+  cursor: default;
+}
+
+.heatmap-cell.is-dimmed {
+  opacity: 0.3;
+}
+
+.heatmap-cell:focus {
   outline: none;
-  filter: brightness(0.75);
 }
 
-.sankey-hit-area {
-  fill: transparent;
-  stroke: transparent;
-  stroke-width: 8px;
-  pointer-events: all;
+.heatmap-cell:focus-visible rect {
+  stroke: var(--blue-dark);
+  stroke-width: 3px;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .sankey-link {
-    transition: none;
+.heatmap-cell text {
+  font-size: 12px;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.heatmap-scroll-hint {
+  display: none;
+  margin: 0 0 6px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+@media (max-width: 600px) {
+  .heatmap-wrap svg {
+    min-width: 560px;
   }
-}
 
-@media (max-width: 520px) {
-  .sankey-card .card-heading {
+  .heatmap-scroll-hint {
     display: block;
   }
 
-  .sankey-actions {
+  .heatmap-card .card-heading {
+    display: block;
+  }
+
+  .heatmap-actions {
     justify-content: space-between;
-    margin-top: 10px;
+    margin-top: 9px;
   }
 }

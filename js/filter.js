@@ -71,7 +71,7 @@
       month: 'all',
       pollutant: 'all',
       category: 'all',
-      sankeySelection: null,
+      heatmapSelection: null,
       search: '',
       tablePage: 0
     });
