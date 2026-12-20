@@ -19,7 +19,7 @@
       I.renderStations(valid);
       I.renderPollutants(valid);
       I.renderAnalysisInsight(valid);
-      I.renderHeatmap(valid);
+      I.renderSankey(valid);
     } else if (I.state.page === 'diagnostic') {
       I.renderQuality(valid, rows);
       I.renderCompleteness(valid);

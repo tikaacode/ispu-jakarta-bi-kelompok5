@@ -18,7 +18,7 @@ Jangan membuka file dengan klik ganda (`file://`) karena browser dapat memblokir
 ## Halaman dashboard
 
 - **Ringkasan:** enam KPI, tren bulanan Max ISPU, komposisi kategori, dan ringkasan insight. Grafik tren memakai `agg_bulanan.csv` pada kondisi tanpa filter; ketika filter aktif, tren dihitung kembali dari data harian agar hasilnya mengikuti filter.
-- **Analisis:** perbandingan hari kerja/akhir pekan, musim, stasiun, polutan kritis, dan matriks heatmap lima stasiun × enam polutan kritis. Heatmap menghitung catatan valid berdasarkan kategori sumber (`kategori`); warna lebih pekat dan angka sel menunjukkan jumlah hari. Perbandingan ISPU memakai rata-rata Max ISPU harian; grafik polutan kritis menghitung jumlah hari, bukan emisi atau konsentrasi. Musim mengikuti klasifikasi bulan pada ETL (hujan: Oktober–Maret; kemarau: April–September), bukan pengukuran curah hujan. Setiap baris stasiun hanya mencakup catatan saat stasiun tersebut menjadi lokasi puncak ISPU regional.
+- **Analisis:** perbandingan hari kerja/akhir pekan, musim, stasiun, polutan kritis, dan diagram Sankey tiga tahap `Stasiun → Polutan Kritis → Kategori Udara`. Diagram menghitung baris valid pada filter aktif, mengurutkan simpul menurut jumlah catatan, dan menampilkan hanya kategori yang ada. Lebar alur menunjukkan jumlah catatan hari. Perbandingan ISPU memakai rata-rata Max ISPU harian; grafik polutan kritis menghitung jumlah hari, bukan emisi atau konsentrasi. Musim mengikuti klasifikasi bulan pada ETL (hujan: Oktober–Maret; kemarau: April–September), bukan pengukuran curah hujan. Setiap baris stasiun hanya mencakup catatan saat stasiun tersebut menjadi lokasi puncak ISPU regional.
 - **Detail & kualitas data:** kelengkapan parameter, catatan kualitas data, serta tabel pengamatan harian dengan pencarian dan pagination. Nilai parameter yang ditampilkan adalah indeks ISPU, bukan konsentrasi dalam µg/m³.
 
 ## Interaksi
@@ -26,8 +26,8 @@ Jangan membuka file dengan klik ganda (`file://`) karena browser dapat memblokir
 - Filter global: tahun, stasiun, musim, dan jenis hari.
 - Klik titik pada tren bulanan untuk membuka halaman detail dengan pilihan bulan.
 - Klik batang stasiun atau polutan untuk menerapkan cross-filter.
-- Pilih kategori pada kontrol heatmap untuk menyaring data dashboard. Klik sel untuk menerapkan stasiun, polutan kritis, dan kategori; **Hapus sorotan** hanya menghilangkan penanda sel, bukan filter aktif.
-- Persentase tooltip heatmap membandingkan jumlah sel dengan catatan valid pada kategori dan filter waktu terpilih, dengan seluruh stasiun dan polutan sebagai pembagi. Sel tanpa catatan ditandai “—”; nilai parameter kosong tidak diubah menjadi nol.
+- Klik simpul Sankey atau alur untuk menyorot relasi; **Hapus sorotan** hanya menghapus sorotan, bukan filter aktif. Tooltip menjelaskan stasiun, arti polutan, kategori, jumlah hari, serta proporsi dibanding jumlah catatan valid yang memiliki polutan kritis pada filter aktif.
+- Diagram Sankey mengikuti filter tahun, stasiun, musim, jenis hari, serta pilihan kategori atau polutan dari grafik lain. Lebar alur mewakili jumlah catatan harian, bukan hubungan sebab-akibat.
 - Tooltip pada elemen grafik.
 - Reset filter global dan pilihan silang.
 - Tampilan dimulai pada **Mode terang**; toggle **Mode gelap / Mode terang** (`theme.js` + CSS `light-dark()`) menyimpan pilihan terakhir di `localStorage`.

@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
   <meta name="color-scheme" content="light">
   <script>try{const scheme=localStorage.getItem('color-scheme');if(scheme==='light'||scheme==='dark')document.querySelector('meta[name="color-scheme"]').content=scheme;}catch{}</script>
   <meta name="description" content="Dashboard untuk melihat kondisi dan perubahan kualitas udara DKI Jakarta berdasarkan data ISPU historis.">
@@ -100,21 +101,22 @@
           <article class="card chart-card"><div class="card-heading"><div><h3>Polutan kritis paling sering tercatat</h3><p>Jumlah hari parameter memiliki indeks tertinggi; bukan emisi atau konsentrasi.</p></div></div><div class="chart-wrap" id="pollutant-chart"></div></article>
         </div>
         <div class="insight-strip analysis-insight" id="analysis-insight"><span class="insight-icon" aria-hidden="true">i</span><div><strong>Temuan utama pada data terpilih</strong><p>Ringkasan perbandingan akan mengikuti pilihan data.</p></div></div>
-        <article class="card chart-card heatmap-card">
+        <article class="card chart-card sankey-card">
           <div class="card-heading">
             <div>
-              <h3>Hari menurut stasiun dan polutan kritis</h3>
-              <p>Pilih kategori untuk membandingkan jumlah hari pada tiap kombinasi.</p>
+              <h3>Hubungan Stasiun, Polutan, dan Kategori Udara</h3>
+              <p>Diagram ini menunjukkan hubungan antara stasiun pemantauan, polutan kritis, dan kategori kualitas udara berdasarkan jumlah catatan hari.</p>
             </div>
-            <div class="heatmap-actions">
+            <div class="sankey-actions">
               <span class="chart-tag">Jumlah hari</span>
-              <button class="small-button" id="heatmap-clear" type="button" hidden>Hapus sorotan</button>
+              <button class="small-button" id="sankey-clear" type="button" hidden>Hapus sorotan</button>
             </div>
           </div>
-          <div class="heatmap-controls" id="heatmap-categories" role="group" aria-label="Pilih kategori kualitas udara"></div>
-          <p class="heatmap-scroll-hint">Geser matriks ke samping untuk melihat semua polutan.</p>
-          <div class="chart-wrap heatmap-wrap" id="heatmap-chart"></div>
-          <p class="chart-foot heatmap-foot">Warna makin pekat berarti jumlah hari lebih banyak. Setiap baris adalah stasiun lokasi puncak ISPU regional pada hari itu, bukan catatan simultan lima stasiun.</p>
+          <p class="sankey-scroll-hint">Geser bagan ke samping pada layar kecil untuk membaca semua label.</p>
+          <p class="sankey-selection" id="sankey-selection" aria-live="polite" hidden></p>
+          <div class="chart-wrap sankey-wrap" id="sankey-chart"></div>
+          <div class="sankey-legend" id="sankey-legend" aria-label="Warna kategori kualitas udara"></div>
+          <p class="chart-foot sankey-foot">Lebar alur menunjukkan jumlah catatan hari pada setiap hubungan. Pilih bagian diagram untuk melihat hubungannya.</p>
         </article>
       </section>
 
@@ -138,6 +140,7 @@
   <script defer src="js/filter.js"></script>
   <script defer src="js/overview.js"></script>
   <script defer src="js/analysis.js"></script>
+  <script defer src="js/sankey.js"></script>
   <script defer src="js/diagnostic.js"></script>
   <script defer src="js/app.js"></script>
 </body>
